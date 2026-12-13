@@ -1,3 +1,6 @@
+/** WhatsApp comercial, só dígitos, com 55 e DDD. */
+export const whatsapp = "5511941513201";
+
 export const nav = [
   { href: "#ciclo", label: "O ciclo" },
   { href: "#modulos", label: "Módulos" },
