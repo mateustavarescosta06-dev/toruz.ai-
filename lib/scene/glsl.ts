@@ -33,7 +33,7 @@ out vec2 vUv;
 void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); vUv = p; gl_Position = vec4(p * 2. - 1., 0., 1.); }`;
 
 /**
- * Fundo: duas luzes embaçadas, riscadas como em uma foto de longa exposição.
+ * Fundo: duas luzes embaçadas em feixes largos, com as cores do gradiente.
  * Cada cena só muda a posição, o matiz e a direção delas; nunca há troca de fundo.
  */
 export const BACK_FS = `${HEAD}
@@ -51,24 +51,19 @@ void main() {
   vec2 d = uv / r;
   float t = uTime * .05;
 
-  // Riscos: ruído muito esticado na direção do movimento. No modo radial, correm do centro para fora.
-  float lin = fbm(vec3(q.x * .55 - t * uStreak.z, q.y * uStreak.y, t * .35));
-  float rad = fbm(vec3(log(r) * .7 - t * uStreak.z * 1.6, d * uStreak.y * .55));
-  // No centro do modo radial os riscos se juntariam em um ponto; ali eles viram um clarão liso.
-  rad = mix(.62, rad, smoothstep(.06, .34, r));
-  float streak = mix(lin, rad, uStreak.w);
-  float fine = mix(noise(vec3(q.x * 1.1 - t * uStreak.z * 1.7, q.y * uStreak.y * 4.5, 2.)), mix(.5, noise(vec3(log(r) * 1.4 - t * uStreak.z * 2., d * uStreak.y * 2.4)), smoothstep(.06, .4, r)), uStreak.w);
+  // Feixes: ruído esticado na direção do movimento. No modo radial, correm do centro para fora,
+  // e no centro viram um clarão liso.
+  float beam = uStreak.w < 1. ? noise(vec3(q.x * .55 - t * uStreak.z, q.y * uStreak.y * .5, t * .35)) : 0.;
+  float burst = uStreak.w > 0. ? mix(.6, noise(vec3(log(r) * .7 - t * uStreak.z * 1.6, d * uStreak.y * .34)), smoothstep(.1, .6, r)) : 0.;
+  float wide = mix(beam, burst, uStreak.w);
+  float band = .16 + .62 * smoothstep(.12, .9, wide);
   float cloud = fbm(vec3(uv * 1.15 + vec2(t * .5, -t * .3), t * .6));
-
-  // Entre um risco e outro, preto.
-  float band = pow(smoothstep(.34, .80, streak), 1.35) * (.62 + .62 * fine);
-  band = mix(band, smoothstep(.16, .92, streak) * (.8 + .4 * fine), uStreak.w);
   vec2 w = (cloud - .5) * vec2(.5, .36);
 
   vec2 p1 = uv - uL1.xy + w, p2 = uv - uL2.xy - w;
   float f1 = exp(-pow(length(p1) / uL1.z, 1.7)) * uL1.w;
   float f2 = exp(-pow(length(p2) / uL2.z, 1.7)) * uL2.w;
-  // Arco-íris embaçado: o matiz muda de um risco para o outro, na ordem do gradiente.
+  // Arco-íris embaçado: o matiz muda de um feixe para o outro, na ordem do gradiente.
   vec2 lane = vec2(-s, c);
   float h1 = uHue.x + uHue.y * (dot(p1, lane) / uL1.z + (cloud - .5) * .8);
   float h2 = uHue.z + uHue.w * (dot(p2, lane) / uL2.z + (cloud - .5) * .8);
@@ -79,11 +74,10 @@ void main() {
   rays = mix(rays, wheel * around, uStreak.w);
 
   vec3 col = rays * band;
-  float luma = dot(col, vec3(.3, .55, .15));
-  col = mix(vec3(luma), col, uSat);
-  // Cinza riscado, nos espaços que a cor deixa.
+  col = mix(vec3(dot(col, vec3(.3, .55, .15))), col, uSat);
+  // Cinza, nos espaços que a cor deixa.
   float gap = 1. - .75 * smoothstep(.02, .3, max(col.r, max(col.g, col.b)));
-  col += vec3(.65, .66, .68) * uGrey * gap * pow(streak, 3.1) * (.45 + 1.1 * fine) * smoothstep(1.25, .1, length(uv * vec2(.72, 1.)));
+  col += vec3(.65, .66, .68) * uGrey * gap * pow(wide * .82, 3.1) * smoothstep(1.25, .1, length(uv * vec2(.72, 1.)));
   o = vec4(col, 1.);
 }`;
 
@@ -103,6 +97,7 @@ uniform vec3 uTint;          // cor na superfície, cor no contorno, ganho
 uniform float uFan;          // quanto o matiz varia de um fio para o outro
 uniform vec4 uKey;           // matiz em destaque, largura, quantidade, modo (0 janela, 1 preenche)
 uniform float uPulse;        // velocidade do pulso
+uniform vec4 uSilk;          // largura do fio na cena, contorno, pulso, luz própria
 out vec3 vCol; out float vSide;
 ${AURORA}
 const int LAST = ${POINTS - 1};
@@ -146,17 +141,22 @@ vec3 toScreen(vec3 p) {
 
 void main() {
   int id = gl_VertexID, side = id & 1, i = (id >> 1) % ${POINTS}, j = (id >> 1) / ${POINTS};
-  int i0 = min(i, LAST - 1);
-  Pt a = thread(i0, j), b = thread(i0 + 1, j);
-  Pt P = a; if (i == LAST) P = b;
+  // A direção sai dos dois vizinhos: sem serrilhado onde o fio faz a curva.
+  Pt a = thread(max(i - 1, 0), j), b = thread(min(i + 1, LAST), j), P = thread(i, j);
   vec3 s0 = toScreen(a.p), s1 = toScreen(b.p), s = toScreen(P.p);
   vec2 dir = (s1.xy - s0.xy) * uRes;
   dir = length(dir) > 1e-4 ? normalize(dir) : vec2(1., 0.);
+  // Onde o fio dobra sobre si a fita se cruza e acende um ponto: ali a luz recua.
+  vec2 d0 = (s.xy - s0.xy) * uRes, d1 = (s1.xy - s.xy) * uRes;
+  float fold = min(length(d0), length(d1)) < 1e-3 ? 1. : smoothstep(-.4, .75, dot(normalize(d0), normalize(d1)));
+  // Na passagem entre formas, as pontas dos fios somem em vez de terminarem cortadas.
+  float u = float(i) / float(LAST);
+  float tips = mix(1., smoothstep(0., .07, u) * smoothstep(1., .93, u), smoothstep(0., .25, uM) * smoothstep(1., .75, uM));
 
   float unit = uRes.y / 900.;
   float depth = s.z;
   float blur = min(uAp * abs(depth - uFocus) / max(depth, .12), 64.);
-  float width = (uW + blur) * unit;
+  float width = (uW + blur) * unit + uSilk.x * uProj.y * uRes.y * .5 / max(depth, .12);
   vec2 ndc = s.xy + vec2(-dir.y, dir.x) * (side == 0 ? -1. : 1.) * width * 2. / uRes;
   gl_Position = vec4(ndc, 0., 1.);
   vSide = side == 0 ? -1. : 1.;
@@ -169,7 +169,8 @@ void main() {
   float rim = mix(.3, pow(1. - abs(f), 2.2), solid);
   float light = mix(.55, max(dot(N, uKeyDir), 0.), solid);
 
-  float L = front * (uMat.x + uMat.y * light) + uMat.z * rim * (.25 + .75 * front);
+  // Luz própria: o corpo brilha por igual, em vez de depender do lado iluminado.
+  float L = front * mix(uMat.x + uMat.y * light, uMat.x + uMat.y * .62, uSilk.w) + uMat.z * uSilk.y * rim * (.25 + .75 * front);
   float tint = clamp(uTint.x + uTint.y * rim, 0., 1.);
   vec3 silver = vec3(.80, .81, .83);
   vec3 hue = aurora(P.h + uFan * (hash(float(j) + 11.) - .5));
@@ -178,7 +179,7 @@ void main() {
   // Pulso: um ponto de luz que percorre cada fio. É o dado andando.
   float ph = fract(float(i) / float(LAST) - uTime * uPulse + hash(float(j) + 3.) * 5.);
   float pulse = exp(-(1. - ph) * 26.) + .5 * exp(-ph * 300.);
-  col += mix(vec3(1.), hue * 1.6, .55) * pulse * uMat.w * front;
+  col += mix(vec3(1.), hue * 1.6, .55) * pulse * uMat.w * uSilk.z * front;
 
   // Destaque por matiz: uma janela (etapa, módulo) ou preenchimento (até onde a luz chegou).
   float dh = abs(P.h - uKey.x);
@@ -189,7 +190,7 @@ void main() {
 
   float keep = pow(uW * unit / max(width, .001), .74);
   float near = smoothstep(.14, .5, depth);
-  vCol = col * P.a * keep * near * uTint.z;
+  vCol = col * P.a * keep * near * fold * tips * uTint.z;
 }`;
 
 export const THREAD_FS = `${HEAD}
@@ -256,25 +257,31 @@ void main() {
 export const FINAL_FS = `${HEAD}
 in vec2 vUv; out vec4 o;
 uniform sampler2D uTex, uBloom; uniform float uTime, uGlow, uExposure, uAspect, uGrain;
+uniform vec4 uVeil;          // véu, ganho do véu, teto de brilho, saturação
+// Fundo da marca: preto em cima, grafite embaixo.
+const vec3 PRETO = vec3(.015, .009, .019), GRAFITE = vec3(.168, .160, .172);
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 void main() {
   vec2 c = vUv - .5;
   // Aberração cromática discreta nas bordas, como em lente.
   vec2 off = c * dot(c, c) * .006;
   vec3 col = vec3(texture(uTex, vUv + off).r, texture(uTex, vUv).g, texture(uTex, vUv - off).b);
-  col += texture(uBloom, vUv).rgb * uGlow;
+  vec3 halo = texture(uBloom, vUv).rgb;
+  // Véu: a luz se espalha como em vidro fosco, e o fio vira textura em vez de linha.
+  col = mix(col, halo * uVeil.y, uVeil.x) + halo * uGlow;
   col *= uExposure * smoothstep(1.15, .25, length(c * vec2(min(uAspect, 1.5) * .72, .95)));
 
-  // Comprime a luz sem lavar o matiz; só o brilho mais forte caminha para o branco.
+  // Comprime a luz sem lavar o matiz: o brilho mais forte continua colorido.
   float m = max(col.r, max(col.g, col.b));
-  float lit = 1. - exp(-m * 1.25);
-  col = mix(col * (lit / max(m, 1e-4)), 1. - exp(-col * 1.25), .2 + .6 * smoothstep(.9, 2.6, m));
-  // Pouca luz vira preto e grafite, muita luz vira cor. Ouro e laranja pedem mais luz que o azul:
-  // na penumbra eles virariam mostarda e marrom, que não são da paleta.
+  float lit = uVeil.z * (1. - exp(-m * 1.25 / uVeil.z));
+  col = mix(col * (lit / max(m, 1e-4)), uVeil.z * (1. - exp(-col * 1.25 / uVeil.z)), .14 + .3 * smoothstep(1.2, 4.5, m));
+  // Pouca luz volta ao cinza do fundo. Ouro e laranja pedem mais luz que o azul, senão viram marrom.
   float warm = clamp((col.r - col.b) / max(lit, 1e-3), 0., 1.);
   float y = dot(col, vec3(.3, .55, .15));
-  col = mix(vec3(y) * vec3(.97, .99, 1.05), col, mix(.22, 1.18, smoothstep(.05, mix(.32, .44, warm), lit)));
-  col = max(col, 0.) * smoothstep(0., mix(.16, .42, warm), lit) * mix(1., 1.12, smoothstep(.35, .7, lit));
+  col = mix(vec3(y) * vec3(.97, .99, 1.05), col, mix(.37, uVeil.w, smoothstep(.02, mix(.26, .35, warm), lit)));
+  col = max(col, 0.) * smoothstep(0., mix(.1, .28, warm), lit);
+  vec3 base = mix(GRAFITE, PRETO, clamp(vUv.y * 1.02, 0., 1.));
+  col = base + col * (1. - base);
 
   float g = hash(gl_FragCoord.xy + fract(uTime) * 311.) - .5;
   col += g * (uGrain * (.35 + sqrt(max(col, vec3(0.)))) + .006);

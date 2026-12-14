@@ -1,5 +1,5 @@
 import { BACK_FS, COPY_FS, DOWN_FS, DUST_FS, DUST_VS, FINAL_FS, QUAD_VS, THREAD_FS, THREAD_VS, TRAIL_FS, UP_FS } from "./glsl";
-import { BASE, SHOTS, type Look, type Shot } from "./script";
+import { BASE, FINISH, SHOTS, type Look, type Shot } from "./script";
 import { POINTS, SHAPE_NAMES, type ShapeName, SHAPES, THREADS } from "./shapes";
 
 const TAU = Math.PI * 2;
@@ -205,8 +205,8 @@ export function createScene(canvas: HTMLCanvasElement, calm: () => boolean, sign
     cssW = Math.max(1, canvas.clientWidth);
     cssH = Math.max(1, canvas.clientHeight);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    // Teto de pixels: nitidez sem cobrar demais de telas grandes e de celulares.
-    const budget = (cssW < 820 ? 1.15e6 : 2.6e6) * scale;
+    // Teto de pixels: a cena é macia, então dispensa a resolução cheia de telas grandes e de celulares.
+    const budget = (cssW < 820 ? 0.9e6 : 2.1e6) * scale;
     const fit = Math.min(dpr, Math.sqrt(budget / (cssW * cssH)));
     const w = Math.max(2, Math.round(cssW * fit));
     const h = Math.max(2, Math.round(cssH * fit));
@@ -301,8 +301,10 @@ export function createScene(canvas: HTMLCanvasElement, calm: () => boolean, sign
     gl.uniform1f(B.u("uGrey"), l.grey * (1 + rush * 0.7));
     gl.uniform1f(B.u("uSat"), l.sat);
     const sx = aspect < 1 ? 0.62 : 1;
-    gl.uniform4f(B.u("uL1"), l.l1[0] * sx, l.l1[1], l.l1[2], l.l1[3] * intro);
-    gl.uniform4f(B.u("uL2"), l.l2[0] * sx, l.l2[1], l.l2[2], l.l2[3] * intro);
+    // No modo radial o fundo é a própria cena, então as luzes vêm inteiras.
+    const lamp = intro * (FINISH.lamps + (1 - FINISH.lamps) * l.streak[3]);
+    gl.uniform4f(B.u("uL1"), l.l1[0] * sx, l.l1[1], l.l1[2], l.l1[3] * lamp);
+    gl.uniform4f(B.u("uL2"), l.l2[0] * sx, l.l2[1], l.l2[2], l.l2[3] * lamp);
     gl.uniform4fv(B.u("uHue"), l.hue);
     gl.uniform4fv(B.u("uStreak"), l.streak);
     quad();
@@ -353,11 +355,12 @@ export function createScene(canvas: HTMLCanvasElement, calm: () => boolean, sign
     gl.uniform1f(T.u("uFocus"), l.focus);
     gl.uniform1f(T.u("uAp"), l.ap + (1 - intro) * 26);
     gl.uniform4f(T.u("uMat"), l.mat[0], l.mat[1], l.mat[2], still ? 0 : l.mat[3]);
-    gl.uniform3f(T.u("uTint"), l.tint[0], l.tint[1], l.tint[2] * gain * smooth(clamp(intro * 1.6)));
+    gl.uniform3f(T.u("uTint"), l.tint[0], l.tint[1], l.tint[2] * FINISH.light * gain * smooth(clamp(intro * 1.6)));
     const passed = a.shape === "gate" ? signals.gate * 0.6 * (1 - morph) : 0;
     gl.uniform1f(T.u("uFan"), l.fan);
     gl.uniform4f(T.u("uKey"), l.key[0] + passed, l.key[1], l.key[2], l.key[3]);
     gl.uniform1f(T.u("uPulse"), l.pulse);
+    gl.uniform4f(T.u("uSilk"), l.silk * (aspect < 1 ? 0.72 : 1), FINISH.rim, FINISH.pulse, FINISH.own);
     gl.bindVertexArray(strands);
     gl.drawElements(gl.TRIANGLES, index.length, gl.UNSIGNED_INT, 0);
     gl.bindVertexArray(empty);
@@ -371,7 +374,7 @@ export function createScene(canvas: HTMLCanvasElement, calm: () => boolean, sign
     gl.uniform1f(D.u("uTime"), clock);
     gl.uniform1f(D.u("uFocus"), l.focus);
     gl.uniform1f(D.u("uAp"), l.ap * 0.7);
-    gl.uniform1f(D.u("uDust"), l.dust * intro);
+    gl.uniform1f(D.u("uDust"), l.dust * intro * FINISH.dust);
     gl.drawArrays(gl.POINTS, 0, aspect < 1 ? 420 : 900);
     gl.disable(gl.BLEND);
 
@@ -385,7 +388,11 @@ export function createScene(canvas: HTMLCanvasElement, calm: () => boolean, sign
     gl.uniform1f(prog.trail.u("uKeep"), still ? 0 : Math.exp(-dt / (0.045 + rush * 0.13)));
     quad();
 
-    // 4. Brilho
+    // 4. Brilho. Entre duas formas, os fios se desfazem em névoa de cor e voltam ao foco na chegada.
+    const loose = opening ? 1 - smooth(intro) : same ? 0 : Math.sin(Math.PI * morph);
+    const spread = FINISH.spread + (FINISH.spreadLoose - FINISH.spread) * loose;
+    // Soma dos níveis: espalhar mais não pode clarear a cena.
+    const sum = (1 - spread ** chain.length) / (1 - spread);
     gl.useProgram(prog.down.p);
     let src: Target = next;
     for (const t of chain) {
@@ -401,7 +408,7 @@ export function createScene(canvas: HTMLCanvasElement, calm: () => boolean, sign
       bind(chain[i - 1]);
       sampler(prog.up, "uTex", 0, chain[i].tex);
       gl.uniform2f(prog.up.u("uPx"), 0.5 / chain[i].w, 0.5 / chain[i].h);
-      gl.uniform1f(prog.up.u("uMix"), 0.82);
+      gl.uniform1f(prog.up.u("uMix"), spread);
       quad();
     }
     gl.disable(gl.BLEND);
@@ -412,10 +419,11 @@ export function createScene(canvas: HTMLCanvasElement, calm: () => boolean, sign
     sampler(prog.final, "uTex", 0, next.tex);
     sampler(prog.final, "uBloom", 1, chain[0].tex);
     gl.uniform1f(prog.final.u("uTime"), still ? 0 : time % 10);
-    gl.uniform1f(prog.final.u("uGlow"), (l.glow * 0.34) / Math.max(1, chain.length * 0.5));
+    gl.uniform1f(prog.final.u("uGlow"), (l.glow * FINISH.halo * 0.26) / sum);
     gl.uniform1f(prog.final.u("uExposure"), l.expo * light);
     gl.uniform1f(prog.final.u("uAspect"), aspect);
-    gl.uniform1f(prog.final.u("uGrain"), 0.05);
+    gl.uniform1f(prog.final.u("uGrain"), FINISH.grain);
+    gl.uniform4f(prog.final.u("uVeil"), FINISH.veil + (FINISH.veilLoose - FINISH.veil) * loose, 1.33 / sum, FINISH.peak, FINISH.sat);
     quad();
   };
 

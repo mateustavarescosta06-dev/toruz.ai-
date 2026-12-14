@@ -64,8 +64,13 @@ const svg = (size, body) =>
 
 await mkdir("public/brand", { recursive: true });
 
-const luminous = torus({ lines: 60, steps: 220, size: 900, width: 1.6 });
-await sharp(Buffer.from(svg(900, luminous))).webp({ quality: 72 }).toFile("public/brand/simbolo-luminoso.webp");
+// Símbolo para navegadores sem WebGL, com o acabamento da cena: trama macia e halo em volta da forma.
+const luminous = await sharp(Buffer.from(svg(900, torus({ lines: 60, steps: 220, size: 900, width: 2.6 })))).png().toBuffer();
+const layer = (sigma, light) => sharp(luminous).blur(sigma).linear([light, light, light, light], [0, 0, 0, 0]).png().toBuffer();
+await sharp(await layer(0.9, 0.8))
+  .composite([{ input: await layer(5, 0.55), blend: "screen" }, { input: await layer(22, 0.5), blend: "screen" }])
+  .webp({ quality: 78 })
+  .toFile("public/brand/simbolo-luminoso.webp");
 
 // Abaixo de 48 px o brand book pede o monocromático, com menos fios e mais grossos.
 await writeFile("public/brand/simbolo-branco.svg", svg(96, torus({ lines: 18, steps: 72, size: 96, width: 1.5, color: "#fff" })));
