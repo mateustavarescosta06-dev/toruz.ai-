@@ -94,7 +94,7 @@ export const FINISH = {
   rim: 0.6,
   pulse: 0.2,
   /** Luzes do fundo, teto de brilho, saturação, grão e poeira. */
-  lamps: 0.55,
+  lamps: 0.3,
   peak: 0.68,
   sat: 1.04,
   grain: 0.014,
@@ -200,7 +200,7 @@ export const SHOTS: Shot[] = [
     at: [...BEAT.people],
     shape: "people",
     turb: 0.14,
-    from: { eye: [-1.35, 0.12, 5.5], look: [0, 0, -0.2], fov: 35, off: [0, 0.2], focus: 5.3, ap: 14, mat: [0.12, 0.66, 0.85, 0.35], tint: [0.62, 0.95, 1.05], l1: [-0.6, 0.05, 0.42, 0.54], l2: [0.6, 0.12, 0.42, 0.54], hue: [0.17, 0.27, 0.64, 0.25], streak: [0.02, 10, 3, 0], grey: 0.42, silk: 0.0022 },
+    from: { eye: [-1.35, 0.12, 5.5], look: [0, 0, -0.2], fov: 35, off: [0, 0.2], focus: 5.3, ap: 14, mat: [0.12, 0.66, 0.85, 0.35], tint: [0.62, 0.95, 1.05], l1: [-0.6, 0.05, 0.42, 0.54], l2: [0.6, 0.12, 0.42, 0.54], hue: [0.17, 0.27, 0.64, 0.25], streak: [0.02, 10, 3, 0], grey: 0.42, silk: 0.0032 },
     to: { eye: [0.95, 0.16, 5.15] },
     tall: { eye: [-1.9, 0.2, 9.2], off: [0, 0.3], focus: 9 },
     tallTo: { eye: [1.2, 0.25, 8.9] },

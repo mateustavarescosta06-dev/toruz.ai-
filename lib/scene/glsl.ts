@@ -53,10 +53,10 @@ void main() {
 
   // Feixes: ruído esticado na direção do movimento. No modo radial, correm do centro para fora,
   // e no centro viram um clarão liso.
-  float beam = uStreak.w < 1. ? noise(vec3(q.x * .55 - t * uStreak.z, q.y * uStreak.y * .5, t * .35)) : 0.;
+  float beam = uStreak.w < 1. ? noise(vec3(q.x * .55 - t * uStreak.z, q.y * uStreak.y * .24, t * .35)) : 0.;
   float burst = uStreak.w > 0. ? mix(.6, noise(vec3(log(r) * .7 - t * uStreak.z * 1.6, d * uStreak.y * .34)), smoothstep(.1, .6, r)) : 0.;
   float wide = mix(beam, burst, uStreak.w);
-  float band = .16 + .62 * smoothstep(.12, .9, wide);
+  float band = mix(.3 + .46 * smoothstep(0., 1., wide), .16 + .62 * smoothstep(.12, .9, wide), uStreak.w);
   float cloud = fbm(vec3(uv * 1.15 + vec2(t * .5, -t * .3), t * .6));
   vec2 w = (cloud - .5) * vec2(.5, .36);
 
@@ -258,8 +258,8 @@ export const FINAL_FS = `${HEAD}
 in vec2 vUv; out vec4 o;
 uniform sampler2D uTex, uBloom; uniform float uTime, uGlow, uExposure, uAspect, uGrain;
 uniform vec4 uVeil;          // véu, ganho do véu, teto de brilho, saturação
-// Fundo da marca: preto em cima, grafite embaixo.
-const vec3 PRETO = vec3(.015, .009, .019), GRAFITE = vec3(.168, .160, .172);
+// Fundo da marca: preto absoluto, com um respiro de grafite só na base da tela.
+const vec3 GRAFITE = vec3(.0745, .0784, .0902);
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 void main() {
   vec2 c = vUv - .5;
@@ -279,8 +279,9 @@ void main() {
   float warm = clamp((col.r - col.b) / max(lit, 1e-3), 0., 1.);
   float y = dot(col, vec3(.3, .55, .15));
   col = mix(vec3(y) * vec3(.97, .99, 1.05), col, mix(.37, uVeil.w, smoothstep(.02, mix(.26, .35, warm), lit)));
-  col = max(col, 0.) * smoothstep(0., mix(.1, .28, warm), lit);
-  vec3 base = mix(GRAFITE, PRETO, clamp(vUv.y * 1.02, 0., 1.));
+  // O que é quase escuro fica preto, sem degrau: a luz nasce devagar.
+  col = max(col, 0.) * smoothstep(0., mix(.2, .4, warm), lit);
+  vec3 base = GRAFITE * smoothstep(.36, 0., vUv.y);
   col = base + col * (1. - base);
 
   float g = hash(gl_FragCoord.xy + fract(uTime) * 311.) - .5;
