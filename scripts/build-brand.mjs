@@ -2,15 +2,16 @@
 // Geometria do brand book: fios helicoidais que dão três voltas no tubo enquanto percorrem o anel.
 import { mkdir, writeFile } from "node:fs/promises";
 import sharp from "sharp";
+import { AURORA } from "../lib/scene/palette.ts";
 
 const TAU = Math.PI * 2;
 const TUBE = 0.54;
 const TILT = { x: -0.42, y: -0.3 };
-// Aurora clareado: o fio é fino, então a cor do brand book precisa de mais luz para ler igual.
-const STOPS = [
-  [0, [56, 176, 226]], [0.26, [60, 182, 224]], [0.38, [104, 184, 174]], [0.5, [196, 164, 72]],
-  [0.64, [206, 124, 54]], [0.78, [214, 88, 40]], [0.93, [190, 72, 32]], [1, [56, 176, 226]],
-];
+// O mesmo gradiente da cena do site, um pouco mais suave: aqui não há brilho nem preto entre quadros.
+const STOPS = AURORA.map(([at, ...rgb]) => {
+  const luma = rgb[0] * 0.3 + rgb[1] * 0.55 + rgb[2] * 0.15;
+  return [at, rgb.map((v) => Math.round((luma + (v - luma) * 0.8) * 240))];
+});
 
 function aurora(s) {
   for (let i = 1; i < STOPS.length; i++) {

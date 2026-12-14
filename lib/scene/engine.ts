@@ -355,6 +355,7 @@ export function createScene(canvas: HTMLCanvasElement, calm: () => boolean, sign
     gl.uniform4f(T.u("uMat"), l.mat[0], l.mat[1], l.mat[2], still ? 0 : l.mat[3]);
     gl.uniform3f(T.u("uTint"), l.tint[0], l.tint[1], l.tint[2] * gain * smooth(clamp(intro * 1.6)));
     const passed = a.shape === "gate" ? signals.gate * 0.6 * (1 - morph) : 0;
+    gl.uniform1f(T.u("uFan"), l.fan);
     gl.uniform4f(T.u("uKey"), l.key[0] + passed, l.key[1], l.key[2], l.key[3]);
     gl.uniform1f(T.u("uPulse"), l.pulse);
     gl.bindVertexArray(strands);

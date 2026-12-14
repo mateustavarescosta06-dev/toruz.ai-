@@ -1,3 +1,4 @@
+import { AURORA as STOPS } from "./palette";
 import { POINTS } from "./shapes";
 
 const HEAD = `#version 300 es
@@ -6,14 +7,16 @@ precision highp sampler2DArray;
 const float TAU = 6.28318530718;
 `;
 
-/** Gradiente Aurora na ordem do brand book, com mais luz: é cor emitida sobre preto, não tinta. */
+/** O gradiente é circular: depois da brasa, volta ao petróleo. */
+const vec = ([, r, g, b]: (typeof STOPS)[number]) => `vec3(${[r, g, b].map((v) => v.toFixed(3)).join(", ")})`;
 const AURORA = `
 vec3 aurora(float s) {
-  vec3 c = mix(vec3(.075, .47, .74), vec3(.20, .62, .60), smoothstep(.10, .34, s));
-  c = mix(c, vec3(.80, .60, .20), smoothstep(.32, .52, s));
-  c = mix(c, vec3(.86, .36, .10), smoothstep(.52, .72, s));
-  c = mix(c, vec3(.72, .15, .05), smoothstep(.72, .92, s));
-  return mix(c, vec3(.075, .47, .74), smoothstep(.95, 1., s));
+  s = fract(s);
+  vec3 c = ${vec(STOPS[0])};
+${STOPS.slice(1)
+  .map((stop, i) => `  c = mix(c, ${vec(stop)}, smoothstep(${STOPS[i][0].toFixed(3)}, ${stop[0].toFixed(3)}, s));`)
+  .join("\n")}
+  return c;
 }`;
 
 const NOISE = `
@@ -37,7 +40,7 @@ export const BACK_FS = `${HEAD}
 in vec2 vUv; out vec4 o;
 uniform float uTime, uAspect, uGrey, uSat;
 uniform vec4 uL1, uL2;       // x, y, raio, força
-uniform vec4 uHue;           // matiz e abertura de cada luz
+uniform vec4 uHue;           // matiz no centro e abertura do arco-íris em cada luz
 uniform vec4 uStreak;        // ângulo, frequência, velocidade, radial
 ${AURORA}${NOISE}
 void main() {
@@ -57,21 +60,30 @@ void main() {
   float fine = mix(noise(vec3(q.x * 1.1 - t * uStreak.z * 1.7, q.y * uStreak.y * 4.5, 2.)), mix(.5, noise(vec3(log(r) * 1.4 - t * uStreak.z * 2., d * uStreak.y * 2.4)), smoothstep(.06, .4, r)), uStreak.w);
   float cloud = fbm(vec3(uv * 1.15 + vec2(t * .5, -t * .3), t * .6));
 
-  float band = smoothstep(.28, .78, streak) * .85 + .15;
-  band *= .72 + .42 * fine;
+  // Entre um risco e outro, preto.
+  float band = pow(smoothstep(.34, .80, streak), 1.35) * (.62 + .62 * fine);
+  band = mix(band, smoothstep(.16, .92, streak) * (.8 + .4 * fine), uStreak.w);
   vec2 w = (cloud - .5) * vec2(.5, .36);
 
   vec2 p1 = uv - uL1.xy + w, p2 = uv - uL2.xy - w;
   float f1 = exp(-pow(length(p1) / uL1.z, 1.7)) * uL1.w;
   float f2 = exp(-pow(length(p2) / uL2.z, 1.7)) * uL2.w;
-  float h1 = clamp(uHue.x + uHue.y * (dot(p1, vec2(c, s)) * 1.1 + (cloud - .5) * .7), 0., .94);
-  float h2 = clamp(uHue.z + uHue.w * (dot(p2, vec2(c, s)) * 1.1 + (cloud - .5) * .7), 0., .94);
+  // Arco-íris embaçado: o matiz muda de um risco para o outro, na ordem do gradiente.
+  vec2 lane = vec2(-s, c);
+  float h1 = uHue.x + uHue.y * (dot(p1, lane) / uL1.z + (cloud - .5) * .8);
+  float h2 = uHue.z + uHue.w * (dot(p2, lane) / uL2.z + (cloud - .5) * .8);
+  vec3 rays = aurora(h1) * f1 + aurora(h2) * f2;
+  // No modo radial ele acompanha o ângulo, com as mesmas cores do anel que a câmera atravessa.
+  float around = exp(-pow(abs(r - .46) / .5, 1.8)) * (uL1.w + uL2.w) * .5;
+  vec3 wheel = mix(aurora(-.25 - atan(uv.y, uv.x) / TAU), vec3(.62), smoothstep(.3, .04, r));
+  rays = mix(rays, wheel * around, uStreak.w);
 
-  vec3 col = (aurora(h1) * f1 + aurora(h2) * f2) * band;
+  vec3 col = rays * band;
   float luma = dot(col, vec3(.3, .55, .15));
-  col = mix(vec3(luma) * vec3(.94, .98, 1.06), col, uSat);
-  // Cinza riscado, a textura que segura as cenas quando a cor sai.
-  col += vec3(.60, .64, .70) * uGrey * pow(streak, 2.6) * (.5 + fine) * smoothstep(1.25, .1, length(uv * vec2(.72, 1.)));
+  col = mix(vec3(luma), col, uSat);
+  // Cinza riscado, nos espaços que a cor deixa.
+  float gap = 1. - .75 * smoothstep(.02, .3, max(col.r, max(col.g, col.b)));
+  col += vec3(.65, .66, .68) * uGrey * gap * pow(streak, 3.1) * (.45 + 1.1 * fine) * smoothstep(1.25, .1, length(uv * vec2(.72, 1.)));
   o = vec4(col, 1.);
 }`;
 
@@ -88,6 +100,7 @@ uniform vec4 uProj;          // escala x, escala y, deslocamento na tela
 uniform vec2 uRes;
 uniform vec4 uMat;           // ambiente, luz, contorno, pulso
 uniform vec3 uTint;          // cor na superfície, cor no contorno, ganho
+uniform float uFan;          // quanto o matiz varia de um fio para o outro
 uniform vec4 uKey;           // matiz em destaque, largura, quantidade, modo (0 janela, 1 preenche)
 uniform float uPulse;        // velocidade do pulso
 out vec3 vCol; out float vSide;
@@ -158,13 +171,14 @@ void main() {
 
   float L = front * (uMat.x + uMat.y * light) + uMat.z * rim * (.25 + .75 * front);
   float tint = clamp(uTint.x + uTint.y * rim, 0., 1.);
-  vec3 silver = vec3(.74, .79, .86);
-  vec3 col = mix(silver, aurora(P.h) * 1.35, tint) * L;
+  vec3 silver = vec3(.80, .81, .83);
+  vec3 hue = aurora(P.h + uFan * (hash(float(j) + 11.) - .5));
+  vec3 col = mix(silver, hue * 1.35, tint) * L;
 
   // Pulso: um ponto de luz que percorre cada fio. É o dado andando.
   float ph = fract(float(i) / float(LAST) - uTime * uPulse + hash(float(j) + 3.) * 5.);
   float pulse = exp(-(1. - ph) * 26.) + .5 * exp(-ph * 300.);
-  col += mix(vec3(1.), aurora(P.h) * 1.6, .55) * pulse * uMat.w * front;
+  col += mix(vec3(1.), hue * 1.6, .55) * pulse * uMat.w * front;
 
   // Destaque por matiz: uma janela (etapa, módulo) ou preenchimento (até onde a luz chegou).
   float dh = abs(P.h - uKey.x);
@@ -250,7 +264,18 @@ void main() {
   vec3 col = vec3(texture(uTex, vUv + off).r, texture(uTex, vUv).g, texture(uTex, vUv - off).b);
   col += texture(uBloom, vUv).rgb * uGlow;
   col *= uExposure * smoothstep(1.15, .25, length(c * vec2(min(uAspect, 1.5) * .72, .95)));
-  col = 1. - exp(-col * 1.25);
+
+  // Comprime a luz sem lavar o matiz; só o brilho mais forte caminha para o branco.
+  float m = max(col.r, max(col.g, col.b));
+  float lit = 1. - exp(-m * 1.25);
+  col = mix(col * (lit / max(m, 1e-4)), 1. - exp(-col * 1.25), .2 + .6 * smoothstep(.9, 2.6, m));
+  // Pouca luz vira preto e grafite, muita luz vira cor. Ouro e laranja pedem mais luz que o azul:
+  // na penumbra eles virariam mostarda e marrom, que não são da paleta.
+  float warm = clamp((col.r - col.b) / max(lit, 1e-3), 0., 1.);
+  float y = dot(col, vec3(.3, .55, .15));
+  col = mix(vec3(y) * vec3(.97, .99, 1.05), col, mix(.22, 1.18, smoothstep(.05, mix(.32, .44, warm), lit)));
+  col = max(col, 0.) * smoothstep(0., mix(.16, .42, warm), lit) * mix(1., 1.12, smoothstep(.35, .7, lit));
+
   float g = hash(gl_FragCoord.xy + fract(uTime) * 311.) - .5;
   col += g * (uGrain * (.35 + sqrt(max(col, vec3(0.)))) + .006);
   o = vec4(col, 1.);
