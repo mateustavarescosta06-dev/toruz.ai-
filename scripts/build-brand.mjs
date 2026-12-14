@@ -1,4 +1,4 @@
-// Gera os arquivos estáticos do símbolo (public/brand, app/icon.png, app/opengraph-image.png).
+// Gera os arquivos estáticos do símbolo (public/brand, app/icon.png).
 // Geometria do brand book: fios helicoidais que dão três voltas no tubo enquanto percorrem o anel.
 import { mkdir, writeFile } from "node:fs/promises";
 import sharp from "sharp";
@@ -72,14 +72,3 @@ await writeFile("public/brand/simbolo-preto.svg", svg(96, torus({ lines: 18, ste
 
 const icon = `<rect width="256" height="256" rx="56" fill="#000"/>${torus({ lines: 22, steps: 110, size: 256, width: 3.4 })}`;
 await sharp(Buffer.from(svg(256, icon))).png().toFile("app/icon.png");
-
-// Imagem de compartilhamento: só o símbolo sobre preto, com o brilho Aurora nos cantos.
-const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
-  <defs>
-    <radialGradient id="a" cx="0" cy="1" r=".9"><stop stop-color="#2789B5" stop-opacity=".34"/><stop offset="1" stop-color="#2789B5" stop-opacity="0"/></radialGradient>
-    <radialGradient id="b" cx="1" cy="0" r=".9"><stop stop-color="#732D14" stop-opacity=".6"/><stop offset="1" stop-color="#732D14" stop-opacity="0"/></radialGradient>
-  </defs>
-  <rect width="1200" height="630" fill="#000"/><rect width="1200" height="630" fill="url(#a)"/><rect width="1200" height="630" fill="url(#b)"/>
-  <g transform="translate(325 40)">${torus({ lines: 60, steps: 200, size: 550, width: 1.15 })}</g></svg>`;
-await sharp(Buffer.from(og)).png().toFile("app/opengraph-image.png");
-await writeFile("app/opengraph-image.alt.txt", "Símbolo da Toruz AI: um torus desenhado com fios de luz");

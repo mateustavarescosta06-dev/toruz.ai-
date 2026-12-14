@@ -24,7 +24,7 @@ export function ContactForm() {
         O que mais toma tempo da sua equipe hoje?
         <textarea name="dor" rows={3} required />
       </label>
-      <button type="submit" className="button">Agendar diagnóstico</button>
+      <button type="submit" className="pill button">Agendar diagnóstico</button>
       <p className="note">Abre uma conversa no WhatsApp com a mensagem pronta. Você revisa antes de enviar.</p>
     </form>
   );

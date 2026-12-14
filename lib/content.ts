@@ -3,10 +3,12 @@ export const whatsapp = "5511941513201";
 
 export const nav = [
   { href: "#ciclo", label: "O ciclo" },
-  { href: "#modulos", label: "Módulos" },
   { href: "#controle", label: "Controle" },
+  { href: "#modulos", label: "Módulos" },
   { href: "#etapas", label: "Como trabalhamos" },
 ];
+
+export const areas = ["Financeiro", "Compras", "Estoque", "Documentos", "Operação", "Comercial", "Gestão"];
 
 export type Step = { name: string; agent: string; human: string };
 export type Cycle = { id: string; label: string; steps: Step[] };
@@ -15,40 +17,47 @@ export type Cycle = { id: string; label: string; steps: Step[] };
 export const cycles: Cycle[] = [
   {
     id: "voo",
-    label: "Um voo fretado",
+    label: "Voo fretado",
     steps: [
-      { name: "Cotação", agent: "Lê o pedido do cliente, verifica aeronave e equipe e monta a proposta.", human: "O comercial aprova o preço." },
-      { name: "Preparação", agent: "Cota o combustível por aeroporto e confere os documentos da aeronave e dos pilotos.", human: "A coordenação libera o voo." },
-      { name: "Voo", agent: "Recebe o relatório do piloto e registra horas, consumo e ocorrências.", human: "O piloto envia o relatório." },
-      { name: "Faturamento", agent: "Lê o relatório do voo e prepara a nota com os valores do contrato.", human: "O financeiro confere e emite." },
-      { name: "Manutenção", agent: "Soma as horas voadas e programa as próximas inspeções no hangar.", human: "O chefe de manutenção confirma as datas." },
-      { name: "Compras", agent: "Transforma a peça em falta em cotação com vários fornecedores.", human: "Suprimentos escolhe e aprova o pedido." },
-      { name: "Painel", agent: "Reúne custo, receita e pendências do voo e devolve a aeronave à agenda.", human: "A diretoria acompanha em um só lugar." },
+      { name: "Cotação", agent: "O agente lê o pedido do cliente, verifica aeronave e equipe e monta a proposta.", human: "O comercial aprova o preço." },
+      { name: "Preparação", agent: "O agente cota o combustível por aeroporto e confere os documentos da aeronave e dos pilotos.", human: "A coordenação libera o voo." },
+      { name: "Voo", agent: "O agente recebe o relatório do piloto e registra horas, consumo e ocorrências.", human: "O piloto envia o relatório." },
+      { name: "Faturamento", agent: "O agente lê o relatório do voo e prepara a nota com os valores do contrato.", human: "O financeiro confere e emite." },
+      { name: "Manutenção", agent: "O agente soma as horas voadas e programa as próximas inspeções no hangar.", human: "O chefe de manutenção confirma as datas." },
+      { name: "Compras", agent: "O agente transforma a peça em falta em cotação com vários fornecedores.", human: "Suprimentos escolhe e aprova o pedido." },
+      { name: "Painel", agent: "O agente reúne custo, receita e pendências do voo e devolve a aeronave à agenda.", human: "A diretoria acompanha em um só lugar." },
     ],
   },
   {
     id: "servico",
-    label: "Uma ordem de serviço",
+    label: "Ordem de serviço",
     steps: [
-      { name: "Orçamento", agent: "Lê o pedido que chegou por e‑mail ou WhatsApp e monta o orçamento.", human: "O comercial aprova o preço." },
-      { name: "Agenda", agent: "Cruza equipe, ferramentas e prazo e propõe a data do serviço.", human: "A coordenação confirma a escala." },
-      { name: "Execução", agent: "Recebe o relatório de campo e registra horas, peças e ocorrências.", human: "O técnico envia o relatório." },
-      { name: "Faturamento", agent: "Lê o relatório e prepara a nota com os valores combinados.", human: "O financeiro confere e emite." },
-      { name: "Estoque", agent: "Dá baixa nas peças usadas e avisa o que chegou ao ponto de reposição.", human: "O almoxarifado confere a contagem." },
-      { name: "Compras", agent: "Pede cotação aos fornecedores e compara preço e prazo.", human: "Suprimentos escolhe e aprova o pedido." },
-      { name: "Painel", agent: "Reúne custo, margem e pendências da ordem e atualiza a próxima agenda.", human: "A diretoria acompanha em um só lugar." },
+      { name: "Orçamento", agent: "O agente lê o pedido que chegou por e‑mail ou WhatsApp e monta o orçamento.", human: "O comercial aprova o preço." },
+      { name: "Agenda", agent: "O agente cruza equipe, ferramentas e prazo e propõe a data do serviço.", human: "A coordenação confirma a escala." },
+      { name: "Execução", agent: "O agente recebe o relatório de campo e registra horas, peças e ocorrências.", human: "O técnico envia o relatório." },
+      { name: "Faturamento", agent: "O agente lê o relatório e prepara a nota com os valores combinados.", human: "O financeiro confere e emite." },
+      { name: "Estoque", agent: "O agente dá baixa nas peças usadas e avisa o que chegou ao ponto de reposição.", human: "O almoxarifado confere a contagem." },
+      { name: "Compras", agent: "O agente pede cotação aos fornecedores e compara preço e prazo.", human: "Suprimentos escolhe e aprova o pedido." },
+      { name: "Painel", agent: "O agente reúne custo, margem e pendências da ordem e atualiza a próxima agenda.", human: "A diretoria acompanha em um só lugar." },
     ],
   },
 ];
 
+/** Catálogo de módulos do brand book. A ordem é a das correntes de luz, de cima para baixo. */
 export const modules = [
-  { area: "Financeiro e fiscal", today: "Notas digitadas à mão, cruzando relatórios", system: "Nota preparada a partir do evento da operação, recebimentos conciliados e atrasos cobrados" },
-  { area: "Compras e cotações", today: "Preço pedido a um fornecedor por vez, por e‑mail e telefone", system: "Cotações em paralelo, com preço e prazo comparados e o pedido pronto para aprovar" },
-  { area: "Estoque, peças e ferramentas", today: "Planilha que só é atualizada quando alguém lembra", system: "Entradas, saídas e calibração registradas, com aviso no ponto de reposição" },
-  { area: "Documentos e conformidade", today: "Vencimentos guardados na memória de uma pessoa", system: "Documentos lidos e arquivados, vencimentos avisados antes e dossiê de auditoria montado" },
-  { area: "Operação e agenda", today: "Escala montada no grupo de WhatsApp", system: "Equipe, recursos e turnos programados, com os relatórios de campo reunidos" },
-  { area: "Comercial e atendimento", today: "Orçamento que espera alguém ter tempo", system: "Pedido respondido, cliente qualificado e visita agendada" },
-  { area: "Painel de gestão", today: "Números juntados na véspera da reunião", system: "Visão semanal de todas as áreas para a diretoria" },
+  { name: "Financeiro e fiscal", does: "Emite notas a partir do evento da operação, concilia recebimentos e cobra atrasos." },
+  { name: "Compras e cotações", does: "Pede cotação a fornecedores, compara preço e prazo e monta o pedido para aprovação." },
+  { name: "Estoque e ferramentas", does: "Registra entradas e saídas, controla calibração e avisa o ponto de reposição." },
+  { name: "Documentos", does: "Arquiva e lê documentos, avisa vencimentos com antecedência e monta dossiês de auditoria." },
+  { name: "Operação e agenda", does: "Programa equipe, recursos e turnos e consolida os relatórios de campo." },
+  { name: "Comercial", does: "Responde pedidos de orçamento, qualifica clientes e agenda." },
+  { name: "Painel de gestão", does: "Reúne os números de todas as áreas em uma visão semanal para a diretoria." },
+];
+
+export const phases = [
+  { name: "Diagnóstico", time: "2 a 4 semanas", does: "Entrevista com cada área, mapa de processos e as oportunidades em ordem, por horas e reais.", terms: "Valor fixo, abatido se você contratar a construção." },
+  { name: "Construção", time: "Ciclos de 2 semanas", does: "Um módulo por vez em produção, ligado ao ERP, ao emissor de notas, ao e‑mail, ao WhatsApp e às planilhas.", terms: "Pago por marco entregue." },
+  { name: "Toruz Ops", time: "Todo mês", does: "Monitoramento, correções, novos agentes e um relatório mensal das horas devolvidas à equipe.", terms: "Mensalidade fixa por escopo." },
 ];
 
 export const quotes = [
