@@ -54,3 +54,38 @@
 - Todos os 484 quadros, com mistura entre vizinhos para compensar os 24 fps.
 - Trecho de umas 3,5 telas.
 - Vídeo parado no lugar: o mouse fica com as partículas.
+
+## Mont-Fort: barra e cursor (código)
+
+### Cursor (`components/Cursor.ts`)
+
+- **Forma:** um `div` fixo de 52 × 52 (`top/left: -26px`) com um círculo de borda 1,5 px e dois pontos de 3 px.
+- **Movimento:**
+  - Segue o mouse por `lerp(mouse, dt × 5)`.
+  - Gira `dx` graus, onde dx é o deslocamento horizontal do quadro.
+  - Escala `1 + min(0,3; velocidade × 0,007)`.
+- **Estados:**
+  - `clickable`, em links e botões: o círculo fica com opacidade 0,2 e escala 1,15, e os pontos entram 12 px.
+  - `down`: escala 0,95.
+  - Tema escuro: branco. Tema claro: a cor da marca.
+- **Toque:** `@media (hover: none)` esconde o cursor.
+
+### Barra (`Header`)
+
+- **Rolagem:**
+  - Abaixo de 20 px fica no estado de topo.
+  - Descendo, recebe a classe `fade` e some com `opacity .4s linear`.
+  - Subindo, volta sobre o painel branco (`nav::before`, que demora 0,3 s, com 0,4 s de atraso) e some sozinha depois de 1,5 s se o mouse não estiver nela.
+- **Sublinhado:** um elemento só (`.navbar`, 2 px), movido com GSAP: `x` e `scaleX` até o link sob o mouse, em `0,6 s power2.out`. Na saída do mouse, volta ao link ativo.
+- **Botão Menu:**
+  - O texto rola no hover: dois `span`, um sobe 100%.
+  - O ícone tem 4 pontos de 4 px, dois visíveis. Com o menu aberto, os outros dois vão para cima e para baixo e formam um losango (0,6 s, `cubic-bezier(.32,.94,.6,1)`).
+- **Menu aberto:** tela clara inteira, com os links grandes em caixa alta. O ativo fica escuro com um traço fino embaixo e os outros, claros.
+
+## Passagem do Terminal para o branco (gravação, quadro a quadro)
+
+1. **A grade já está por baixo dos fios de luz.** São blocos escuros, e a luz pega de raspão em trechos das bordas. Não tem pontos.
+2. **O texto apaga letra por letra.**
+3. **O branco nasce pelas laterais.** O preto desce no meio, numa aba com ombros curvos.
+4. **Enquanto o branco sobe, a grade desce na metade da velocidade** (`yPercent 0 → 50`).
+5. **Logo abaixo da aba vem uma frase grande, centralizada, em tom escuro.**

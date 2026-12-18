@@ -3,36 +3,106 @@
 import { useEffect, useRef, useState } from "react";
 import { nav } from "@/lib/content";
 
+const links = [{ href: "#inicio", label: "Toruz AI" }, ...nav];
+
 /**
- * A barra, como na Mont-Fort: solta e transparente no topo da página.
- * Some quando a pessoa desce e volta quando ela sobe, agora sobre um painel branco.
+ * A barra, como a da Mont-Fort (lida no código deles):
+ * - no topo da página fica solta e transparente;
+ * - ao descer some, ao subir volta sobre um painel branco e, sem o mouse em cima, some de novo depois de 1,5 s;
+ * - um traço só desliza até o link sob o mouse e volta ao da seção atual;
+ * - "Menu" rola o texto no hover, e os dois pontos viram quatro, em losango, com o menu aberto.
  */
 export function Header() {
   const ref = useRef<HTMLElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const line = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useState(false);
+  const [active, setActive] = useState("#inicio");
+  const openRef = useRef(false);
+  openRef.current = open;
 
+  // Traço: vai até o elemento dado, com a curva power2.out de 0,6 s da Mont-Fort.
+  const slide = (el: Element | null) => {
+    const bar = line.current;
+    const box = list.current;
+    const span = el?.querySelector("span");
+    if (!bar || !box || !span) return;
+    const a = span.getBoundingClientRect();
+    const b = box.getBoundingClientRect();
+    bar.style.transform = `translateX(${(a.left - b.left).toFixed(1)}px) scaleX(${a.width.toFixed(1)})`;
+  };
+
+  // Rolagem: no topo, transparente; descendo, some; subindo, volta e some sozinha depois de 1,5 s.
   useEffect(() => {
     const bar = ref.current;
     if (!bar) return;
     let last = window.scrollY;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const y = window.scrollY;
-      const top = y < 24;
-      bar.dataset.state = top ? "top" : y < last - 2 ? "up" : y > last + 2 ? "down" : bar.dataset.state || "down";
-      last = y;
+    let timer = 0;
+    let hover = false;
+    const set = (state: string) => {
+      if (bar.dataset.state !== state) bar.dataset.state = state;
+    };
+    const later = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (!hover && !openRef.current && window.scrollY >= 20) set("down");
+      }, 1500);
     };
     const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
+      const y = window.scrollY;
+      if (openRef.current) return;
+      if (y < 20) {
+        window.clearTimeout(timer);
+        set("top");
+      } else if (Math.abs(y - last) > 1) {
+        if (y > last) set("down");
+        else {
+          set("up");
+          later();
+        }
+      }
+      last = y;
     };
-    update();
+    const enter = () => {
+      hover = true;
+      window.clearTimeout(timer);
+    };
+    const leave = () => {
+      hover = false;
+      if (bar.dataset.state === "up") later();
+    };
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
+    bar.addEventListener("mouseenter", enter);
+    bar.addEventListener("mouseleave", leave);
     return () => {
+      window.clearTimeout(timer);
       window.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(frame);
+      bar.removeEventListener("mouseenter", enter);
+      bar.removeEventListener("mouseleave", leave);
     };
   }, []);
+
+  // Seção atual: o traço fica no link dela.
+  useEffect(() => {
+    const targets = links.map((l) => document.querySelector(l.href)).filter((el): el is Element => !!el);
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setActive(`#${e.target.id}`);
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    targets.forEach((t) => io.observe(t));
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const el = list.current?.querySelector(`a[href="${active}"]`) ?? null;
+    slide(el);
+    const onResize = () => slide(list.current?.querySelector(`a[href="${active}"]`) ?? null);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [active]);
 
   useEffect(() => {
     if (!open) return;
@@ -41,22 +111,37 @@ export function Header() {
     return () => window.removeEventListener("keydown", close);
   }, [open]);
 
+  const word = open ? "Fechar" : "Menu";
+
   return (
     <header ref={ref} className="bar" data-state="top" data-open={open || undefined}>
       <nav aria-label="Principal">
-        <a href="#inicio" className="bar-item now">Toruz AI</a>
-        {nav.map((item) => (
-          <a key={item.href} href={item.href} className="bar-item side">{item.label}</a>
-        ))}
+        <div ref={list} className="bar-list" onMouseLeave={() => slide(list.current?.querySelector(`a[href="${active}"]`) ?? null)}>
+          {links.map((l, k) => (
+            <a key={l.href} href={l.href} className={`bar-item${k ? " side" : ""}${active === l.href ? " now" : ""}`} onMouseEnter={(e) => slide(e.currentTarget)}>
+              <span>{l.label}</span>
+            </a>
+          ))}
+          <span ref={line} className="bar-line" aria-hidden="true" />
+        </div>
         <a href="#diagnostico" className="bar-cta">Agendar diagnóstico</a>
-        <button type="button" className="bar-menu" aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}>
-          Menu <span aria-hidden="true" className="bar-dots"><i /><i /></span>
+        <button type="button" className={`bar-menu${open ? " close" : ""}`} aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}>
+          <span className="roll" aria-hidden="true">
+            <span>{word}</span>
+            <span>{word}</span>
+          </span>
+          <span className="sr">{word}</span>
+          <span aria-hidden="true" className="bar-dots"><i /><i /><i /><i /></span>
         </button>
       </nav>
-      <div id="menu" className="menu" hidden={!open}>
-        {[...nav, { href: "#diagnostico", label: "Agendar diagnóstico" }].map((item) => (
-          <a key={item.href} href={item.href} onClick={() => setOpen(false)}>{item.label}</a>
-        ))}
+      <div id="menu" className="menu" data-open={open || undefined} aria-hidden={!open} inert={!open}>
+        <ul>
+          {[...links, { href: "#diagnostico", label: "Agendar diagnóstico" }].map((l, k) => (
+            <li key={l.href} style={{ transitionDelay: open ? `${0.15 + k * 0.07}s` : "0s" }}>
+              <a href={l.href} className={active === l.href ? "now" : undefined} onClick={() => setOpen(false)}>{l.label}</a>
+            </li>
+          ))}
+        </ul>
       </div>
     </header>
   );

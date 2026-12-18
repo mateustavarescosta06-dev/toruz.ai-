@@ -45,9 +45,6 @@ function order() {
   return out;
 }
 
-/** Ponto de luz que sai de um lugar qualquer da rede e assenta num canto da grade. */
-type Dot = { x0: number; y0: number; gx: number; gy: number; hue: string; phase: number; delay: number };
-
 /**
  * A abertura: a árvore sobre o torus vira para baixo, se desfaz em pontos e os pontos viram agentes.
  * Um vídeo pré-renderizado, quadro a quadro, que a rolagem avança e volta (a técnica do Terminal).
@@ -126,35 +123,67 @@ export function Opening({ children }: { children: ReactNode }) {
     let w = 0;
     let h = 0;
     let dpr = 1;
-    let tile = 100;
-    let cols = 0;
-    let rows = 0;
-    let dots: Dot[] = [];
+    /** A grade do Terminal, desenhada uma vez por tamanho de tela: blocos escuros com a luz pegando de raspão em trechos das bordas. */
+    const gridArt = document.createElement("canvas");
+    const ga = gridArt.getContext("2d")!;
+    /** Reflexos coloridos: a luz dos agentes que fica um instante nas bordas antes de apagar. */
+    let glints: { x1: number; y1: number; x2: number; y2: number; hue: string; phase: number }[] = [];
 
     const size = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = Math.round(stage.clientWidth * dpr);
       h = Math.round(stage.clientHeight * dpr);
-      cv.width = gv.width = mv.width = w;
-      cv.height = gv.height = mv.height = h;
+      cv.width = gv.width = mv.width = gridArt.width = w;
+      cv.height = gv.height = mv.height = gridArt.height = h;
       motes.resize(w, h, dpr);
       ctx.imageSmoothingQuality = "high";
-      // Ladrilhos de uns 6% da largura, como no Terminal.
-      tile = Math.max(64 * dpr, Math.round(w / 17));
-      cols = Math.ceil(w / tile) + 1;
-      rows = Math.ceil(h / tile) + 1;
-      const n = Math.round(cols * rows * 0.16);
+
+      // Blocos de uns 6% da largura, como no Terminal.
+      const tile = Math.max(70 * dpr, Math.round(w / 16.5));
+      const cols = Math.ceil(w / tile) + 1;
+      const rows = Math.ceil(h / tile) + 1;
+      const ox = (w - cols * tile) / 2;
+      const oy = (h - rows * tile) / 2;
+      const inset = tile * 0.16;
       let seed = 7;
       const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-      dots = Array.from({ length: n }, () => ({
-        x0: rnd() * w,
-        y0: h * (0.35 + rnd() * 0.65),
-        gx: Math.floor(rnd() * cols),
-        gy: Math.floor(rnd() * rows),
-        hue: HUES[Math.floor(rnd() * HUES.length)],
-        phase: rnd() * Math.PI * 2,
-        delay: rnd() * 0.5,
-      }));
+      ga.clearRect(0, 0, w, h);
+      ga.lineWidth = Math.max(1, dpr);
+      ga.lineCap = "round";
+      glints = [];
+      for (let j = 0; j < rows; j++)
+        for (let i = 0; i < cols; i++) {
+          const x = ox + i * tile;
+          const y = oy + j * tile;
+          // Luz mais forte no meio e no alto, onde estava a rede de agentes.
+          const dx = (x + tile / 2) / w - 0.5;
+          const dy = (y + tile / 2) / h - 0.38;
+          const light = 0.45 + 0.55 * Math.exp(-(dx * dx * 3.2 + dy * dy * 4));
+          // Quatro bordas, cada uma um traço entre os cantos arredondados, com brilho próprio; algumas só pela metade.
+          const edges: [number, number, number, number][] = [
+            [x + inset, y, x + tile - inset, y],
+            [x + tile, y + inset, x + tile, y + tile - inset],
+            [x + inset, y + tile, x + tile - inset, y + tile],
+            [x, y + inset, x, y + tile - inset],
+          ];
+          for (const [x1, y1, x2, y2] of edges) {
+            const r = rnd();
+            if (r < 0.12) continue;
+            const part = r < 0.35 ? 0.35 + rnd() * 0.4 : 1;
+            const from = part < 1 ? rnd() * (1 - part) : 0;
+            const ax = x1 + (x2 - x1) * from;
+            const ay = y1 + (y2 - y1) * from;
+            const bx = x1 + (x2 - x1) * (from + part);
+            const by = y1 + (y2 - y1) * (from + part);
+            const alpha = (0.05 + Math.pow(rnd(), 2.2) * 0.2) * light;
+            ga.strokeStyle = `rgba(255,255,255,${alpha.toFixed(3)})`;
+            ga.beginPath();
+            ga.moveTo(ax, ay);
+            ga.lineTo(bx, by);
+            ga.stroke();
+            if (rnd() < 0.05 * light) glints.push({ x1: ax, y1: ay, x2: bx, y2: by, hue: HUES[Math.floor(rnd() * HUES.length)], phase: rnd() * 6.28 });
+          }
+        }
       dirty = true;
     };
 
@@ -172,61 +201,30 @@ export function Opening({ children }: { children: ReactNode }) {
       ctx.globalAlpha = 1;
     };
 
-    /** A grade: ladrilhos de cantos arredondados, contornados de leve; os pontos acendem os vizinhos. */
-    const paintGrid = (k: number, time: number) => {
+    /** Mostra a grade (k) e os reflexos coloridos que vão apagando (glow). */
+    const paintGrid = (k: number, glow: number, time: number) => {
       gx.clearRect(0, 0, w, h);
-      if (k <= 0) return;
-      const ox = (w - cols * tile) / 2 + tile / 2;
-      const oy = (h - rows * tile) / 2 + tile / 2;
-      const gap = tile * 0.09;
-      const r = tile * 0.16;
-      const lit = new Float32Array(cols * rows);
-      const settle = ramp(k, 0.2, 1);
-      const pos = dots.map((d) => {
-        const t = ramp(settle, d.delay * 0.6, d.delay * 0.6 + 0.4);
-        const tx = ox + d.gx * tile - tile / 2;
-        const ty = oy + d.gy * tile - tile / 2;
-        return { x: d.x0 + (tx - d.x0) * t, y: d.y0 + (ty - d.y0) * t, t, d };
-      });
-      for (const p of pos) {
-        if (p.t < 0.5) continue;
-        for (let j = -1; j <= 0; j++)
-          for (let i = -1; i <= 0; i++) {
-            const c = p.d.gx + i;
-            const rr = p.d.gy + j;
-            if (c >= 0 && c < cols && rr >= 0 && rr < rows) lit[rr * cols + c] += 0.4 * p.t;
-          }
-      }
-      gx.lineWidth = Math.max(1, dpr);
-      for (let j = 0; j < rows; j++)
-        for (let i = 0; i < cols; i++) {
-          const a = (0.05 + Math.min(0.3, lit[j * cols + i] * 0.5)) * k;
-          gx.strokeStyle = `rgba(255,255,255,${a.toFixed(3)})`;
-          const x = ox + i * tile - tile / 2 + gap / 2;
-          const y = oy + j * tile - tile / 2 + gap / 2;
+      if (k <= 0.001) return;
+      gx.globalAlpha = k;
+      gx.drawImage(gridArt, 0, 0);
+      if (glow > 0.01) {
+        gx.globalCompositeOperation = "lighter";
+        gx.lineCap = "round";
+        gx.lineWidth = 1.6 * dpr;
+        gx.shadowBlur = 10 * dpr;
+        for (const g of glints) {
+          gx.globalAlpha = k * glow * (0.45 + 0.55 * Math.sin(time * 1.1 + g.phase) ** 2);
+          gx.strokeStyle = g.hue;
+          gx.shadowColor = g.hue;
           gx.beginPath();
-          gx.roundRect(x, y, tile - gap, tile - gap, r);
+          gx.moveTo(g.x1, g.y1);
+          gx.lineTo(g.x2, g.y2);
           gx.stroke();
         }
-      gx.globalCompositeOperation = "lighter";
-      for (const p of pos) {
-        const twinkle = 0.65 + 0.35 * Math.sin(time * 1.6 + p.d.phase);
-        const a = k * twinkle;
-        const rad = (1.4 + 1.2 * p.t) * dpr;
-        const g = gx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad * 7);
-        g.addColorStop(0, p.d.hue);
-        g.addColorStop(1, "transparent");
-        gx.globalAlpha = a * 0.35;
-        gx.fillStyle = g;
-        gx.fillRect(p.x - rad * 7, p.y - rad * 7, rad * 14, rad * 14);
-        gx.globalAlpha = a;
-        gx.fillStyle = "#fff";
-        gx.beginPath();
-        gx.arc(p.x, p.y, rad * 0.55, 0, Math.PI * 2);
-        gx.fill();
+        gx.shadowBlur = 0;
+        gx.globalCompositeOperation = "source-over";
       }
       gx.globalAlpha = 1;
-      gx.globalCompositeOperation = "source-over";
     };
 
     let at = progress();
@@ -236,6 +234,7 @@ export function Opening({ children }: { children: ReactNode }) {
     let lastText = -1;
     let lastVideo = -1;
     let lastFrame = -1;
+    let lastShift = 0;
 
     // Mouse (ou inclinação do celular) e cursor, para a profundidade e as partículas.
     let aimX = 0;
@@ -312,13 +311,22 @@ export function Opening({ children }: { children: ReactNode }) {
       }
 
       // A rede de agentes se apaga e os pontos assentam na grade.
-      const fade = 1 - ramp(at, 0.8, 0.88);
+      // A grade já está por baixo e a rede de agentes se apaga por cima dela, como os fios de luz do Terminal.
+      const fade = 1 - ramp(at, 0.76, 0.88);
       if (shown && (Math.abs(fade - lastVideo) > 0.002 || (fade === 0) !== (lastVideo === 0))) {
         lastVideo = fade;
         cv.style.opacity = fade.toFixed(3);
       }
-      paintGrid(ramp(at, 0.78, 0.94), now / 1000);
-      motes.frame(mx, dt, now / 1000, fr / (COUNT - 1), [lookX, lookY], cursor, speed, 1 - ramp(at, 0.8, 0.88));
+      paintGrid(ramp(at, 0.7, 0.86), 1 - ramp(at, 0.86, 0.99), now / 1000);
+      motes.frame(mx, dt, now / 1000, fr / (COUNT - 1), [lookX, lookY], cursor, speed, 1 - ramp(at, 0.74, 0.86));
+
+      // Quando a página branca sobe, a cena desce na metade da velocidade (o parallax do Terminal).
+      const over = window.scrollY - (box.offsetTop + box.offsetHeight - window.innerHeight);
+      const shift = over > 0 ? Math.round(over * 0.5) : 0;
+      if (shift !== lastShift) {
+        lastShift = shift;
+        stage.style.transform = shift ? `translate3d(0, ${shift}px, 0)` : "";
+      }
       raf = requestAnimationFrame(tick);
     };
 
@@ -346,7 +354,7 @@ export function Opening({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <section id="inicio" ref={section} className="opening" tabIndex={-1}>
+    <section id="inicio" ref={section} className="opening" tabIndex={-1} data-dark>
       <div ref={view} className="opening-view">
         <picture aria-hidden="true">
           <source media="(max-aspect-ratio: 1/1)" srcSet={src("m", 0)} />
@@ -357,9 +365,6 @@ export function Opening({ children }: { children: ReactNode }) {
         <canvas ref={gridRef} className="grid" aria-hidden="true" />
         <div ref={copy} className="opening-copy">{children}</div>
       </div>
-      <svg className="tab" viewBox="0 0 1000 32" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 0H110C140 0 150 32 185 32H815C850 32 860 0 890 0H1000V0H0Z" />
-      </svg>
     </section>
   );
 }

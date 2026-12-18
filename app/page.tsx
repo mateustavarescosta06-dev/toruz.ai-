@@ -1,4 +1,5 @@
 import { Carousel } from "@/components/Carousel";
+import { Cursor } from "@/components/Cursor";
 import { ContactForm } from "@/components/ContactForm";
 import { Header } from "@/components/Header";
 import { Lockup } from "@/components/Lockup";
@@ -29,6 +30,7 @@ export default function Home() {
       <Header />
       <Reveal />
       <SmoothScroll />
+      <Cursor />
 
       <main>
         <Opening>
@@ -53,6 +55,19 @@ export default function Home() {
         </Opening>
 
         <div className="white">
+          {/* A aba do Terminal: o preto termina numa borda larga, de ombros curvos, que desce sobre o branco. */}
+          <svg className="tab" viewBox="0 0 1000 32" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 0H110C140 0 150 32 185 32H815C850 32 860 0 890 0H1000V0H0Z" />
+          </svg>
+
+          <section className="w-sec thesis" aria-label="O que a Toruz resolve">
+            <p className="w-wrap" data-words>
+              {thesis.map(([w, key], k) => (
+                <span key={k} data-key={key || undefined}>{w} </span>
+              ))}
+            </p>
+          </section>
+
           <section className="w-sec problems" aria-labelledby="problemas">
             <Carousel title={<h2 id="problemas" data-reveal>Os problemas que mais pesam na operação.</h2>}>
               {sectors.map((s) => (
@@ -65,15 +80,9 @@ export default function Home() {
             </Carousel>
           </section>
 
-          <section className="w-sec thesis" aria-label="O que a Toruz resolve">
-            <p className="w-wrap" data-words>
-              {thesis.map(([w, key], k) => (
-                <span key={k} data-key={key || undefined}>{w} </span>
-              ))}
-            </p>
-          </section>
 
-          <section id="plataforma" className="platform" aria-labelledby="plataforma-titulo">
+
+          <section id="plataforma" className="platform" data-dark aria-labelledby="plataforma-titulo">
             <div className="silk" aria-hidden="true">
               <img src="/fotos/escuro.webp" alt="" loading="lazy" />
               <img src="/fotos/seda.webp" alt="" loading="lazy" className="top" />
@@ -127,7 +136,7 @@ export default function Home() {
             </div>
           </section>
 
-          <section id="equipe" className="team" aria-labelledby="equipe-titulo">
+          <section id="equipe" className="team" data-dark aria-labelledby="equipe-titulo">
             <img className="team-bg" src="/fotos/equipe.webp" alt="" loading="lazy" />
             <div className="w-wrap team-row" data-reveal>
               <h2 id="equipe-titulo">A equipe que coloca agentes para trabalhar.</h2>
@@ -147,7 +156,7 @@ export default function Home() {
         </div>
       </main>
 
-      <footer className="foot">
+      <footer className="foot" data-dark>
         <div className="w-wrap foot-grid">
           <div className="foot-brand">
             <Lockup />
