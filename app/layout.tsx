@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Nunito_Sans } from "next/font/google";
+import "lenis/dist/lenis.css";
 import "./globals.css";
 
 // Alternativa gratuita prevista no brand book, até a licença da Avenir Next LT Pro.

@@ -2,19 +2,33 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { Motes } from "@/lib/abertura/particulas";
+import { RITMO } from "@/lib/abertura/ritmo";
 
-/** Quadros pré-renderizados da abertura, em /public/abertura/v2: "d" em 16:9, "m" recortado ao centro para telas em pé. */
-const COUNT = 242;
-const BASE = "/abertura/v2";
+/** Quadros pré-renderizados da abertura, em /public/abertura/v3: "d" em 1920×1080, "m" recortado ao centro em 810×1440 (as medidas do Terminal). */
+const COUNT = 484;
+const BASE = "/abertura/v3";
 const src = (set: string, i: number) => `${BASE}/${set}/${String(i).padStart(3, "0")}.webp`;
 
 /** Até onde a rolagem é do vídeo; depois dele, os pontos assentam na grade. */
-const VIDEO_END = 0.84;
+const VIDEO_END = 0.82;
 
 /** Cores da marca, as do arco-íris suave do símbolo. */
 const HUES = ["#2789b5", "#3fae8c", "#d8b25a", "#cf6a4c", "#c9ced6", "#6fb7d8"];
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
+
+/** Da posição na rolagem (0 a 1) para o quadro, fracionário, pelo ritmo medido do vídeo. */
+function frameAt(v: number) {
+  let lo = 0;
+  let hi = RITMO.length - 1;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (RITMO[mid] <= v) lo = mid;
+    else hi = mid;
+  }
+  const span = RITMO[hi] - RITMO[lo] || 1;
+  return Math.min(COUNT - 1, lo + clamp((v - RITMO[lo]) / span));
+}
 const ramp = (x: number, a: number, b: number) => {
   const t = clamp((x - a) / (b - a));
   return t * t * (3 - 2 * t);
@@ -70,9 +84,22 @@ export function Opening({ children }: { children: ReactNode }) {
     let shown: HTMLImageElement | null = null;
 
     const queue = order();
+    const asked = new Set<number>();
+    /** Põe na frente da fila os quadros perto de onde a pessoa está. */
+    const near = (i: number) => {
+      for (const k of [i, i + 1, i - 1, i + 2, i + 4, i - 2, i + 6, i + 8]) {
+        if (k >= 0 && k < COUNT && !asked.has(k) && !frames[k]) {
+          const at = queue.indexOf(k);
+          if (at > 0) queue.splice(at, 1);
+          if (at !== 0) queue.unshift(k);
+        }
+      }
+    };
     const pull = () => {
-      const i = queue.shift();
+      let i = queue.shift();
+      while (i !== undefined && asked.has(i)) i = queue.shift();
       if (i === undefined || !alive) return;
+      asked.add(i);
       const img = new Image();
       img.decoding = "async";
       img.src = src(set, i);
@@ -217,6 +244,8 @@ export function Opening({ children }: { children: ReactNode }) {
     let lookY = 0;
     let cursor: [number, number] | null = null;
     const onPointer = (e: PointerEvent) => {
+      // Só o mouse inclina a cena; o dedo rolando a página não deve mexer nela.
+      if (e.pointerType !== "mouse") return;
       aimX = (e.clientX / window.innerWidth) * 2 - 1;
       aimY = (e.clientY / window.innerHeight) * 2 - 1;
       cursor = e.pointerType === "mouse" ? [e.clientX / window.innerWidth, e.clientY / window.innerHeight] : null;
@@ -235,16 +264,11 @@ export function Opening({ children }: { children: ReactNode }) {
       const dt = Math.min(Math.max((now - last) / 1000, 0.001), 0.1);
       last = now;
       const goal = progress();
-      // Mola amortecida: a cena tem peso, acelera e assenta, em vez de seguir a rolagem seca.
-      const k = 46;
-      vel += ((goal - at) * k - vel * 2 * Math.sqrt(k) * 0.92) * dt;
-      at += vel * dt;
-      if (Math.abs(goal - at) < 0.00015 && Math.abs(vel) < 0.0005) {
-        at = goal;
-        vel = 0;
-      }
-      at = Math.min(1, Math.max(0, at));
+      // A rolagem já chega suave pelo Lenis (ou pela inércia nativa do toque): o vídeo só a lê, como no Terminal.
+      const before = at;
+      at = goal;
       const range = Math.max(1, (box.offsetHeight - window.innerHeight) / window.innerHeight);
+      vel += ((at - before) / dt - vel) * (1 - Math.exp(-dt * 8));
       const speed = vel * range;
 
       lookX += (aimX - lookX) * (1 - Math.exp(-dt * 3));
@@ -252,11 +276,12 @@ export function Opening({ children }: { children: ReactNode }) {
 
       // Entre dois quadros, mistura os dois: o vídeo desliza em vez de pular.
       const v = Math.min(1, at / VIDEO_END);
-      const fr = v * (COUNT - 1);
+      const fr = frameAt(v);
       const i0 = Math.floor(fr);
       const t = fr - i0;
       const a0 = frames[i0];
       const a1 = frames[Math.min(COUNT - 1, i0 + 1)];
+      if (!a0 || !a1) near(i0);
       if (Math.abs(fr - lastFrame) > 0.004 || dirty) {
         if (a0 && a1) {
           draw(a0);
@@ -276,11 +301,6 @@ export function Opening({ children }: { children: ReactNode }) {
         }
       }
 
-      // Profundidade: a imagem inclina e desliza de leve com o mouse e com a rolagem, como uma janela 3D.
-      {
-        const push = Math.max(-1, Math.min(1, speed * 0.6));
-        cv.style.transform = `perspective(1400px) rotateY(${(lookX * 2.2).toFixed(3)}deg) rotateX(${(-lookY * 1.6 - push * 0.8).toFixed(3)}deg) translate3d(${(-lookX * 14).toFixed(2)}px, ${(-lookY * 10 + push * 10).toFixed(2)}px, 0) scale(${(1.07 + Math.abs(push) * 0.015).toFixed(4)})`;
-      }
 
       // O texto sai em foco assim que a árvore começa a virar.
       const o = 1 - ramp(v, 0.012, 0.06);
@@ -292,13 +312,13 @@ export function Opening({ children }: { children: ReactNode }) {
       }
 
       // A rede de agentes se apaga e os pontos assentam na grade.
-      const fade = 1 - ramp(at, 0.8, 0.9);
+      const fade = 1 - ramp(at, 0.8, 0.88);
       if (shown && (Math.abs(fade - lastVideo) > 0.002 || (fade === 0) !== (lastVideo === 0))) {
         lastVideo = fade;
         cv.style.opacity = fade.toFixed(3);
       }
       paintGrid(ramp(at, 0.78, 0.94), now / 1000);
-      motes.frame(mx, dt, now / 1000, v, [lookX, lookY], cursor, speed, 1 - ramp(at, 0.8, 0.9));
+      motes.frame(mx, dt, now / 1000, fr / (COUNT - 1), [lookX, lookY], cursor, speed, 1 - ramp(at, 0.8, 0.88));
       raf = requestAnimationFrame(tick);
     };
 

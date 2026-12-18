@@ -6,6 +6,7 @@ import { Opening } from "@/components/Opening";
 import { Reveal } from "@/components/Reveal";
 import { Rotator } from "@/components/Rotator";
 import { Sectors } from "@/components/Sectors";
+import { SmoothScroll } from "@/components/SmoothScroll";
 import { areas, heroWords, modules, nav, sectors, whatsapp } from "@/lib/content";
 
 /** A frase grande: palavras-chave ficam pretas, o resto cinza, e todas começam apagadas. */
@@ -27,6 +28,7 @@ export default function Home() {
       <a className="skip" href="#diagnostico">Ir para o contato</a>
       <Header />
       <Reveal />
+      <SmoothScroll />
 
       <main>
         <Opening>
