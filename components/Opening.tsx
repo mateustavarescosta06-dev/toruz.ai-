@@ -235,8 +235,10 @@ export function Opening({ children }: { children: ReactNode }) {
     let lastVideo = -1;
     let lastFrame = -1;
     let lastShift = 0;
-    let lastTx = 1;
-    let lastTy = 1;
+    let lastCamera = "";
+    let flow = at * Math.max(1, (box.offsetHeight - window.innerHeight) / window.innerHeight);
+    let spin = 0;
+    let spinVel = 0;
 
     // Mouse (ou inclinação do celular) e cursor, para a profundidade e as partículas.
     let aimX = 0;
@@ -277,13 +279,22 @@ export function Opening({ children }: { children: ReactNode }) {
 
       // O fundo acompanha o cursor: o vídeo desliza para o lado oposto e inclina um pouco; a grade, mais perto, desliza menos.
       // Camadas em profundidades diferentes, como uma janela 3D. Só redesenha a transformação quando ela muda.
+      // Câmera com atraso, como no Dala: ao rolar o fundo fica um pouco para trás, inclina no sentido da
+      // rolagem e alcança depois; ao longo da abertura ele se aproxima devagar. O campo de partículas gira com inércia.
+      const scr = at * range;
+      flow += (scr - flow) * (1 - Math.exp(-dt * 4.5));
+      const lag = Math.max(-0.6, Math.min(0.6, scr - flow));
+      spinVel = spinVel * Math.exp(-dt * 1.3) + speed * dt * 0.55;
+      spin += spinVel * dt;
+
       const tx = -lookX * 22;
-      const ty = -lookY * 14;
-      if (Math.abs(tx - lastTx) > 0.05 || Math.abs(ty - lastTy) > 0.05) {
-        lastTx = tx;
-        lastTy = ty;
-        cv.style.transform = `perspective(1600px) rotateY(${(lookX * 1.1).toFixed(3)}deg) rotateX(${(-lookY * 0.8).toFixed(3)}deg) translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(1.06)`;
-        gv.style.transform = `translate3d(${(tx * 0.35).toFixed(2)}px, ${(ty * 0.35).toFixed(2)}px, 0) scale(1.02)`;
+      const ty = -lookY * 14 + lag * 60;
+      const zoom = 1.06 + 0.04 * Math.min(1, at / VIDEO_END) + Math.abs(lag) * 0.03;
+      const camera = `perspective(1600px) rotateY(${(lookX * 1.1).toFixed(3)}deg) rotateX(${(-lookY * 0.8 - lag * 3).toFixed(3)}deg) translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${zoom.toFixed(4)})`;
+      if (camera !== lastCamera) {
+        lastCamera = camera;
+        cv.style.transform = camera;
+        gv.style.transform = `translate3d(${(tx * 0.35).toFixed(1)}px, ${(ty * 0.35).toFixed(1)}px, 0) scale(1.02)`;
       }
 
       // Entre dois quadros, mistura os dois: o vídeo desliza em vez de pular.
@@ -331,7 +342,7 @@ export function Opening({ children }: { children: ReactNode }) {
         cv.style.opacity = fade.toFixed(3);
       }
       paintGrid(ramp(at, 0.7, 0.86), 1 - ramp(at, 0.86, 0.99), now / 1000);
-      motes.frame(mx, dt, now / 1000, fr / (COUNT - 1), [lookX, lookY], cursor, speed, 1 - ramp(at, 0.74, 0.86));
+      motes.frame(mx, dt, now / 1000, fr / (COUNT - 1), [lookX, lookY], cursor, speed, 1 - ramp(at, 0.74, 0.86), flow, spin);
 
       // Quando a página branca sobe, a cena desce na metade da velocidade (o parallax do Terminal).
       const over = window.scrollY - (box.offsetTop + box.offsetHeight - window.innerHeight);

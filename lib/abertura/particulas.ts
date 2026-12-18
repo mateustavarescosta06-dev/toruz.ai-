@@ -131,7 +131,7 @@ export class Motes {
    * v: posição no vídeo (0 a 1); aim: mouse de -1 a 1; cursor: posição do mouse em fração da tela;
    * speed: velocidade da rolagem (telas por segundo); fade: 0 apaga tudo (quando a grade assume).
    */
-  frame(ctx: CanvasRenderingContext2D, dt: number, time: number, v: number, aim: [number, number], cursor: [number, number] | null, speed: number, fade: number) {
+  frame(ctx: CanvasRenderingContext2D, dt: number, time: number, v: number, aim: [number, number], cursor: [number, number] | null, speed: number, fade: number, flow = 0, spin = 0) {
     const { w, h, dpr } = this;
     ctx.clearRect(0, 0, w, h);
     if (fade <= 0.001) return;
@@ -181,8 +181,22 @@ export class Motes {
 
       // Perto (z pequeno) = grande, desfocado e mais deslocado pelo mouse: profundidade de verdade.
       const near = 1 - m.z;
-      const px = (m.x + aim[0] * 0.012 * (0.3 + near * 2.2)) * w;
-      const py = (m.y + aim[1] * 0.01 * (0.3 + near * 2.2)) * h;
+      // Campo com profundidade, como no Dala: a rolagem leva os pontos para cima (os de perto andam mais)
+      // e o campo gira em volta do centro com inércia.
+      let fx = m.x;
+      let fy = m.y - flow * (0.12 + near * 0.85);
+      fy = ((((fy + 0.15) % 1.3) + 1.3) % 1.3) - 0.15;
+      const ang = spin * (0.35 + near * 0.9);
+      if (ang) {
+        const cx = fx - 0.5;
+        const cy = (fy - 0.45) * (h / w);
+        const c = Math.cos(ang);
+        const sn = Math.sin(ang);
+        fx = 0.5 + cx * c - cy * sn;
+        fy = 0.45 + (cx * sn + cy * c) * (w / h);
+      }
+      const px = (fx + aim[0] * 0.012 * (0.3 + near * 2.2)) * w;
+      const py = (fy + aim[1] * 0.01 * (0.3 + near * 2.2)) * h;
       const size = (1.2 + near * near * 26) * dpr;
       const life = Math.min(1, m.life / 1.2, (m.max - m.life) / 1.5);
       const twinkle = 0.7 + 0.3 * Math.sin(time * (1.2 + (m.seed % 1.7)) + m.seed);

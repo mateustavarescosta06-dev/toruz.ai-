@@ -45,45 +45,40 @@ p { text-wrap: pretty; }
 
 /* Botões */
 /*
- * Botões: vidro cinza embaçado, com a textura da seda que geramos borrada por baixo,
- * e um contorno finíssimo de arco-íris (o espectro suave completo da marca) que gira devagar no hover.
+ * Botões, como a referência: pílula clara, levemente embaçada, texto firme e contorno de arco-íris
+ * de 2 px correndo da esquerda para a direita. No hover as cores correm pela borda, um brilho de
+ * arco-íris aparece por baixo e o botão é puxado de leve pelo cursor (--mx, --my, ver Cursor.tsx).
  */
-@property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 .pill, .chip-btn, .arrow {
-  --glass: rgb(46 48 54 / .66);
-  position: relative; isolation: isolate; overflow: hidden;
+  --fill: rgb(252 252 253 / .985);
+  --ink: var(--tinta);
+  --rainbow: linear-gradient(90deg, #e5483f, #f08a32, #f4c040, #4fb25c, #3a86d8, #7b6fe0, #e5483f, #f08a32, #f4c040, #4fb25c, #3a86d8, #7b6fe0);
+  position: relative; isolation: isolate;
   display: inline-flex; align-items: center; justify-content: center;
-  border: 0; border-radius: 999px; background: var(--glass); color: var(--branco);
-  -webkit-backdrop-filter: blur(18px) saturate(1.15); backdrop-filter: blur(18px) saturate(1.15);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .1), 0 6px 24px rgb(0 0 0 / .12);
-  line-height: 1.2; white-space: nowrap; cursor: pointer;
-  transition: background-color .4s, box-shadow .4s;
+  border: 2px solid transparent; border-radius: 999px;
+  background: linear-gradient(var(--fill), var(--fill)) padding-box, var(--rainbow) 0 0 / 200% 100% border-box;
+  -webkit-backdrop-filter: blur(14px) saturate(1.1); backdrop-filter: blur(14px) saturate(1.1);
+  color: var(--ink); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; white-space: nowrap; cursor: pointer;
+  transform: translate3d(var(--mx, 0px), var(--my, 0px), 0);
+  transition: transform .5s cubic-bezier(.2, .8, .2, 1), background-position 1.2s cubic-bezier(.2, .8, .2, 1), box-shadow .5s;
 }
-/* A seda, borrada, dá o aspecto embaçado. */
-.pill::before, .chip-btn::before, .arrow::before {
-  content: ""; position: absolute; inset: -14px; z-index: -1;
-  background: url(/fotos/seda.webp) center / cover; filter: blur(7px) grayscale(.55);
-  opacity: .26; transition: opacity .4s;
-}
-/* O contorno: 1 px de arco-íris, feito com máscara para ficar só na borda. */
+/* O brilho de arco-íris que aparece por baixo no hover. */
 .pill::after, .chip-btn::after, .arrow::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
-  background: conic-gradient(from var(--spin), #ff6b6b, #ffb562, #ffe372, #7be495, #5ec9f5, #7d8cff, #c77dff, #ff6bb5, #ff6b6b);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor; mask-composite: exclude; opacity: .85;
+  content: ""; position: absolute; inset: 4px 10%; z-index: -1; border-radius: inherit;
+  background: var(--rainbow); background-size: 200% 100%;
+  filter: blur(14px); opacity: 0; transform: translateY(6px);
+  transition: opacity .5s, transform .5s cubic-bezier(.2, .8, .2, 1);
 }
-.pill:hover, .chip-btn:hover, .arrow:hover { --glass: rgb(58 60 66 / .7); }
-.pill:hover::before, .chip-btn:hover::before, .arrow:hover::before { opacity: .38; }
-@media (prefers-reduced-motion: no-preference) {
-  .pill:hover::after, .chip-btn:hover::after, a:hover > .arrow::after, .arrow:hover::after { animation: spin 3.2s linear infinite; }
-}
-@keyframes spin { to { --spin: 360deg; } }
-.pill { min-height: 46px; padding: 10px 22px; font-size: 1rem; }
-.pill:focus-visible, .chip-btn:focus-visible { border-radius: 999px; }
-.pill.ghost { --glass: rgb(46 48 54 / .34); }
-.pill.ghost:hover { --glass: rgb(58 60 66 / .5); }
-.pill.small { min-height: 40px; padding: 8px 18px; font-size: .9375rem; }
-.chip-btn { min-height: 36px; padding: 8px 18px; font-size: .875rem; letter-spacing: -0.02em; }
+.pill:hover, .chip-btn:hover, .arrow:hover, a:hover > .arrow { background-position: 0 0, 100% 0; }
+.pill:hover::after, .chip-btn:hover::after, .arrow:hover::after, a:hover > .arrow::after { opacity: .55; transform: translateY(8px); }
+.pill:active, .chip-btn:active, .arrow:active { transform: translate3d(var(--mx, 0px), var(--my, 0px), 0) scale(.97); transition-duration: .15s; }
+.pill:focus-visible, .chip-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 999px; }
+/* O texto anda um pouco mais que o botão: dá a sensação de profundidade no efeito magnético. */
+.pill > span, .chip-btn > span { display: inline-block; transform: translate3d(calc(var(--mx, 0px) * .35), calc(var(--my, 0px) * .35), 0); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+.pill { min-height: 48px; padding: 10px 24px; font-size: 1rem; }
+.pill.ghost { --fill: rgb(20 21 25 / .94); --ink: var(--branco); }
+.pill.small { min-height: 42px; padding: 8px 20px; font-size: .9375rem; }
+.chip-btn { min-height: 38px; padding: 7px 18px; font-size: .875rem; }
 .lockup { display: inline-flex; align-items: center; gap: 10px; font-size: 1.3125rem; line-height: 1; white-space: nowrap; }
 .lockup b { font-weight: 650; }
 .lockup img { width: 32px; height: 32px; }
@@ -290,9 +285,6 @@ p { text-wrap: pretty; }
 .contact input:hover, .contact textarea:hover { border-color: #a8a8a8; }
 .contact :is(input, textarea):focus-visible { outline-offset: 0; border-radius: 8px; }
 .contact .button { justify-self: start; }
-/* Sobre o card claro, o vidro escurece um pouco para o texto branco continuar legível. */
-.light-card .pill { --glass: rgb(38 40 46 / .84); }
-.light-card .pill:hover { --glass: rgb(52 54 60 / .86); }
 .contact .note { font-size: .875rem; color: #6b6b6b; }
 
 /* Rodapé, como o da Wonderful */

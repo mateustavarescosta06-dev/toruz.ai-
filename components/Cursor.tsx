@@ -25,6 +25,23 @@ export function Cursor() {
     let first = true;
     let raf = 0;
     let last = performance.now();
+    let magnet: HTMLElement | null = null;
+
+    /** Botões magnéticos: o botão sob o mouse é puxado na direção dele, até uns 8 px, e volta com mola ao sair. */
+    const pull = (t: Element | null, x: number, y: number) => {
+      const b = (t?.closest(".pill, .chip-btn, .arrow") as HTMLElement | null) ?? null;
+      if (magnet && magnet !== b) {
+        magnet.style.removeProperty("--mx");
+        magnet.style.removeProperty("--my");
+      }
+      magnet = b;
+      if (!b || calm) return;
+      const r = b.getBoundingClientRect();
+      const dx = (x - (r.left + r.width / 2)) / (r.width / 2);
+      const dy = (y - (r.top + r.height / 2)) / (r.height / 2);
+      b.style.setProperty("--mx", `${(Math.max(-1, Math.min(1, dx)) * 8).toFixed(1)}px`);
+      b.style.setProperty("--my", `${(Math.max(-1, Math.min(1, dy)) * 5).toFixed(1)}px`);
+    };
 
     const move = (e: MouseEvent) => {
       mx = e.clientX;
@@ -42,6 +59,7 @@ export function Cursor() {
       const theme = dark ? "dark" : "light";
       if (el.dataset.config !== config) el.dataset.config = config;
       if (el.dataset.theme !== theme) el.dataset.theme = theme;
+      pull(t, mx, my);
     };
     const down = () => el.classList.add("down");
     const up = () => el.classList.remove("down");
