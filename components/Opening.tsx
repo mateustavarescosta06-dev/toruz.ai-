@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 
-/** Quadros pré-renderizados da abertura, em /public/abertura/seq: "d" em 16:9, "m" recortado ao centro para telas em pé. */
+/** Quadros pré-renderizados da abertura, em /public/abertura/v2: "d" em 16:9, "m" recortado ao centro para telas em pé. */
 const COUNT = 242;
-const BASE = "/abertura/seq";
+const BASE = "/abertura/v2";
 const src = (set: string, i: number) => `${BASE}/${set}/${String(i).padStart(3, "0")}.webp`;
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
@@ -43,6 +43,7 @@ export function Opening({ children }: { children: ReactNode }) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = cv.getContext("2d", { alpha: false });
     if (!ctx) return;
+    ctx.imageSmoothingQuality = "high";
 
     const set = window.matchMedia("(max-aspect-ratio: 1/1)").matches ? "m" : "d";
     const frames: (HTMLImageElement | null)[] = new Array(COUNT).fill(null);
@@ -87,6 +88,7 @@ export function Opening({ children }: { children: ReactNode }) {
       h = Math.round(stage.clientHeight * dpr);
       cv.width = w;
       cv.height = h;
+      ctx.imageSmoothingQuality = "high";
       dirty = true;
     };
 
