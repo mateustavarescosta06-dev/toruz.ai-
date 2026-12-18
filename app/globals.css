@@ -44,14 +44,46 @@ p { text-wrap: pretty; }
 .skip:focus { transform: none; }
 
 /* Botões */
-.pill { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 10px 22px; border: 1px solid var(--branco); border-radius: 999px; background: var(--branco); color: var(--preto); font-size: 1rem; line-height: 1.2; white-space: nowrap; transition: background-color .2s, border-color .2s; }
-.pill:hover { background: var(--nevoa); border-color: var(--nevoa); }
-.pill:focus-visible { border-radius: 999px; }
-.pill.ghost { background: transparent; color: var(--branco); border-color: rgb(255 255 255 / .45); }
-.pill.ghost:hover { border-color: var(--branco); background: rgb(255 255 255 / .08); }
+/*
+ * Botões: vidro cinza embaçado, com a textura da seda que geramos borrada por baixo,
+ * e um contorno finíssimo de arco-íris (o espectro suave completo da marca) que gira devagar no hover.
+ */
+@property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.pill, .chip-btn, .arrow {
+  --glass: rgb(46 48 54 / .66);
+  position: relative; isolation: isolate; overflow: hidden;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 999px; background: var(--glass); color: var(--branco);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15); backdrop-filter: blur(18px) saturate(1.15);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .1), 0 6px 24px rgb(0 0 0 / .12);
+  line-height: 1.2; white-space: nowrap; cursor: pointer;
+  transition: background-color .4s, box-shadow .4s;
+}
+/* A seda, borrada, dá o aspecto embaçado. */
+.pill::before, .chip-btn::before, .arrow::before {
+  content: ""; position: absolute; inset: -14px; z-index: -1;
+  background: url(/fotos/seda.webp) center / cover; filter: blur(7px) grayscale(.55);
+  opacity: .26; transition: opacity .4s;
+}
+/* O contorno: 1 px de arco-íris, feito com máscara para ficar só na borda. */
+.pill::after, .chip-btn::after, .arrow::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: conic-gradient(from var(--spin), #ff6b6b, #ffb562, #ffe372, #7be495, #5ec9f5, #7d8cff, #c77dff, #ff6bb5, #ff6b6b);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude; opacity: .85;
+}
+.pill:hover, .chip-btn:hover, .arrow:hover { --glass: rgb(58 60 66 / .7); }
+.pill:hover::before, .chip-btn:hover::before, .arrow:hover::before { opacity: .38; }
+@media (prefers-reduced-motion: no-preference) {
+  .pill:hover::after, .chip-btn:hover::after, a:hover > .arrow::after, .arrow:hover::after { animation: spin 3.2s linear infinite; }
+}
+@keyframes spin { to { --spin: 360deg; } }
+.pill { min-height: 46px; padding: 10px 22px; font-size: 1rem; }
+.pill:focus-visible, .chip-btn:focus-visible { border-radius: 999px; }
+.pill.ghost { --glass: rgb(46 48 54 / .34); }
+.pill.ghost:hover { --glass: rgb(58 60 66 / .5); }
 .pill.small { min-height: 40px; padding: 8px 18px; font-size: .9375rem; }
-.chip-btn { display: inline-flex; align-items: center; min-height: 36px; padding: 8px 18px; border: 0; border-radius: 999px; background: var(--branco); color: var(--tinta); font-size: .875rem; letter-spacing: -0.02em; line-height: 1.2; cursor: pointer; transition: background-color .2s; }
-.chip-btn:hover { background: #e9e9e9; }
+.chip-btn { min-height: 36px; padding: 8px 18px; font-size: .875rem; letter-spacing: -0.02em; }
 .lockup { display: inline-flex; align-items: center; gap: 10px; font-size: 1.3125rem; line-height: 1; white-space: nowrap; }
 .lockup b { font-weight: 650; }
 .lockup img { width: 32px; height: 32px; }
@@ -248,7 +280,7 @@ p { text-wrap: pretty; }
 .light-card h3, .glass-card h3 { font-size: clamp(1.75rem, 2.4vw, 2.25rem); font-weight: 300; letter-spacing: -0.045em; }
 .glass-card { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; min-height: 240px; background: rgb(70 70 74 / .5); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); transition: background-color .3s; }
 .glass-card:hover { background: rgb(90 90 94 / .55); }
-.arrow { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--branco); color: var(--tinta); }
+.arrow { width: 40px; height: 40px; flex: none; border-radius: 50%; }
 
 /* Formulário (dentro do card claro) */
 .contact { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; margin-top: 24px; }
@@ -257,8 +289,10 @@ p { text-wrap: pretty; }
 .contact input, .contact textarea { width: 100%; min-height: 50px; padding: 11px 15px; border: 1px solid #d6d6d6; border-radius: 8px; background: var(--branco); color: var(--tinta); font-size: 1rem; resize: vertical; transition: border-color .2s; }
 .contact input:hover, .contact textarea:hover { border-color: #a8a8a8; }
 .contact :is(input, textarea):focus-visible { outline-offset: 0; border-radius: 8px; }
-.contact .button { justify-self: start; background: var(--tinta); border-color: var(--tinta); color: var(--branco); }
-.contact .button:hover { background: #333; border-color: #333; }
+.contact .button { justify-self: start; }
+/* Sobre o card claro, o vidro escurece um pouco para o texto branco continuar legível. */
+.light-card .pill { --glass: rgb(38 40 46 / .84); }
+.light-card .pill:hover { --glass: rgb(52 54 60 / .86); }
 .contact .note { font-size: .875rem; color: #6b6b6b; }
 
 /* Rodapé, como o da Wonderful */

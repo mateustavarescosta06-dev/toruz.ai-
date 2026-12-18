@@ -235,6 +235,8 @@ export function Opening({ children }: { children: ReactNode }) {
     let lastVideo = -1;
     let lastFrame = -1;
     let lastShift = 0;
+    let lastTx = 1;
+    let lastTy = 1;
 
     // Mouse (ou inclinação do celular) e cursor, para a profundidade e as partículas.
     let aimX = 0;
@@ -272,6 +274,17 @@ export function Opening({ children }: { children: ReactNode }) {
 
       lookX += (aimX - lookX) * (1 - Math.exp(-dt * 3));
       lookY += (aimY - lookY) * (1 - Math.exp(-dt * 3));
+
+      // O fundo acompanha o cursor: o vídeo desliza para o lado oposto e inclina um pouco; a grade, mais perto, desliza menos.
+      // Camadas em profundidades diferentes, como uma janela 3D. Só redesenha a transformação quando ela muda.
+      const tx = -lookX * 22;
+      const ty = -lookY * 14;
+      if (Math.abs(tx - lastTx) > 0.05 || Math.abs(ty - lastTy) > 0.05) {
+        lastTx = tx;
+        lastTy = ty;
+        cv.style.transform = `perspective(1600px) rotateY(${(lookX * 1.1).toFixed(3)}deg) rotateX(${(-lookY * 0.8).toFixed(3)}deg) translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(1.06)`;
+        gv.style.transform = `translate3d(${(tx * 0.35).toFixed(2)}px, ${(ty * 0.35).toFixed(2)}px, 0) scale(1.02)`;
+      }
 
       // Entre dois quadros, mistura os dois: o vídeo desliza em vez de pular.
       const v = Math.min(1, at / VIDEO_END);
