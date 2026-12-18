@@ -130,7 +130,8 @@ export function Stage() {
 
       for (const f of focusable) f.el.toggleAttribute("data-now", pos >= f.at[0] && pos < f.at[1]);
 
-      if (scene) {
+      // Enquanto a abertura cobre a tela (posições bem antes de zero), a cena descansa.
+      if (scene && pos > -2) {
         swayX += (aimX - swayX) * (1 - Math.exp(-dt * 2.5));
         swayY += (aimY - swayY) * (1 - Math.exp(-dt * 2.5));
         if (!calm()) scene.sway(swayX, swayY);

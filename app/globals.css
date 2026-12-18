@@ -78,6 +78,20 @@ html[data-scene="off"]::before { content: ""; position: fixed; inset: 0; backgro
 .hero-row > *, .areas { animation: focus 1.5s .15s both; }
 .hero-row > :nth-child(2) { animation-delay: .4s; }
 .areas { animation-delay: .6s; }
+
+/* Abertura: vídeo quadro a quadro, preso à tela, antes da cena principal */
+.opening { position: relative; z-index: 2; height: 640lvh; outline: none; }
+.opening-view { position: sticky; top: 0; height: 100svh; overflow: clip; background: var(--preto); }
+.opening-view picture, .opening-view img, .opening-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.opening-view img { object-fit: cover; }
+.opening-view canvas { opacity: 0; }
+.opening-view canvas[data-ready] { opacity: 1; }
+.opening-copy { position: absolute; inset: 0; }
+.hero.over { position: absolute; inset: 0; justify-content: flex-start; padding-top: calc(var(--bar) + clamp(20px, 7vh, 80px)); }
+.hero.over::before { inset: 0 0 50%; background: linear-gradient(rgb(0 0 0 / .72), transparent); }
+.hero.over .areas { margin-top: auto; text-shadow: 0 1px 12px rgb(0 0 0 / .9); }
+@media (max-aspect-ratio: 1/1) { .hero.over .areas { display: none; } }
+@media (prefers-reduced-motion: reduce) { .opening { height: 100svh; } }
 @keyframes focus { from { opacity: 0; filter: blur(14px); } }
 .hero { display: flex; flex-direction: column; justify-content: flex-end; }
 .hero::before, .say:not(.last)::before { content: ""; position: absolute; inset: 42% 0 0; z-index: -1; background: linear-gradient(transparent, rgb(0 0 0 / .78)); }

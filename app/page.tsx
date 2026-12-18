@@ -5,6 +5,7 @@ import { CycleSteps } from "@/components/CycleSteps";
 import { Lit } from "@/components/Lit";
 import { Lockup } from "@/components/Lockup";
 import { ModuleTags } from "@/components/ModuleTags";
+import { Opening } from "@/components/Opening";
 import { Stage } from "@/components/Stage";
 import { areas, nav, phases } from "@/lib/content";
 import { BEAT, CYCLE_END, MODULES_END, TOTAL } from "@/lib/scene/script";
@@ -32,30 +33,31 @@ export default function Home() {
       </header>
 
       <main>
+        <Opening>
+          <section className="hero over">
+            <div className="wrap hero-row">
+              <h1>IA aplicada para operações físicas</h1>
+              <div className="hero-side">
+                <p>A Toruz AI desenha, constrói e opera sistemas de agentes que ligam todas as áreas da sua empresa em um só ciclo.</p>
+                <div className="actions">
+                  <a className="pill" href="#diagnostico">Agendar diagnóstico</a>
+                  <a className="pill ghost" href="#ciclo">Ver o ciclo</a>
+                </div>
+              </div>
+            </div>
+            <ul className="wrap areas" aria-label="Áreas que a Toruz conecta">
+              {areas.map((a) => <li key={a}>{a}</li>)}
+            </ul>
+          </section>
+        </Opening>
+
         <div className="track" data-track style={{ "--total": TOTAL } as CSSProperties}>
-          <span id="inicio" className="mark" style={mark(0)} />
           <span id="ciclo" className="mark" style={mark(BEAT.cycle + 0.02)} />
           <span id="controle" className="mark" style={mark(BEAT.gate[0] + 0.15)} />
           <span id="modulos" className="mark" style={mark(BEAT.modules + 0.1)} />
           <span id="etapas" className="mark" style={mark(BEAT.phases[0] + 0.1)} />
 
           <div className="stage">
-            <section className="act hero first" {...show(-2, -1, 0.12, BEAT.heroOut)}>
-              <div className="wrap hero-row">
-                <h1>IA aplicada para operações físicas</h1>
-                <div className="hero-side">
-                  <p>A Toruz AI desenha, constrói e opera sistemas de agentes que ligam todas as áreas da sua empresa em um só ciclo.</p>
-                  <div className="actions">
-                    <a className="pill" href="#diagnostico">Agendar diagnóstico</a>
-                    <a className="pill ghost" href="#ciclo">Ver o ciclo</a>
-                  </div>
-                </div>
-              </div>
-              <ul className="wrap areas" aria-label="Áreas que a Toruz conecta">
-                {areas.map((a) => <li key={a}>{a}</li>)}
-              </ul>
-            </section>
-
             <section className="act say" {...show(0.7, 0.84, BEAT.people[1] - 0.06, BEAT.people[1] + 0.14)}>
               <p className="statement wrap">
                 <Lit at={[0.76, 1.06]}>Empresas físicas movem coisas reais:</Lit>{" "}
