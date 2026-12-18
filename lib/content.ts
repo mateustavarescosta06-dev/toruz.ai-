@@ -2,10 +2,23 @@
 export const whatsapp = "5511941513201";
 
 export const nav = [
-  { href: "#ciclo", label: "O ciclo" },
-  { href: "#controle", label: "Controle" },
-  { href: "#modulos", label: "Módulos" },
-  { href: "#etapas", label: "Como trabalhamos" },
+  { href: "#plataforma", label: "Plataforma" },
+  { href: "#setores", label: "Setores" },
+  { href: "#como", label: "Como trabalhamos" },
+  { href: "#equipe", label: "Equipe" },
+];
+
+/** O final do título da abertura, que troca sozinho. */
+export const heroWords = ["aviação executiva", "distribuição", "brokers", "indústria"];
+
+export type Sector = { id: string; name: string; card: string; motto: string; photo: string; cycle?: string };
+
+/** Setores: cards do carrossel e abas. Frases são capacidades, não casos de clientes. */
+export const sectors: Sector[] = [
+  { id: "aviacao", name: "Aviação executiva", card: "Agentes que cotam, preparam e faturam cada voo.", motto: "Segurança, prazo e rastreabilidade", photo: "aviacao", cycle: "voo" },
+  { id: "distribuicao", name: "Distribuição", card: "Agentes que ligam pedido, estoque e nota.", motto: "Pedido, estoque e margem", photo: "distribuicao" },
+  { id: "brokers", name: "Brokers", card: "Agentes que comparam cotações e montam a proposta.", motto: "Cotação, velocidade e confiança", photo: "combustivel" },
+  { id: "industria", name: "Indústria", card: "Agentes que acompanham ordens de serviço e manutenção.", motto: "Ordem, custo e manutenção", photo: "industria", cycle: "servico" },
 ];
 
 export const areas = ["Financeiro", "Compras", "Estoque", "Documentos", "Operação", "Comercial", "Gestão"];
@@ -60,8 +73,4 @@ export const phases = [
   { name: "Toruz Ops", time: "Todo mês", does: "Monitoramento, correções, novos agentes e um relatório mensal das horas devolvidas à equipe.", terms: "Mensalidade fixa por escopo." },
 ];
 
-export const quotes = [
-  { supplier: "Fornecedor A", price: "R$ 1.480,00", term: "2 dias" },
-  { supplier: "Fornecedor B", price: "R$ 1.240,00", term: "3 dias", pick: true },
-  { supplier: "Fornecedor C", price: "R$ 1.190,00", term: "12 dias" },
-];
+

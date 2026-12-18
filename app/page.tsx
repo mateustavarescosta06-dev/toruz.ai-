@@ -1,47 +1,46 @@
-import type { CSSProperties } from "react";
-import { Approval } from "@/components/Approval";
+import { Carousel } from "@/components/Carousel";
 import { ContactForm } from "@/components/ContactForm";
-import { CycleSteps } from "@/components/CycleSteps";
-import { Lit } from "@/components/Lit";
+import { Header } from "@/components/Header";
 import { Lockup } from "@/components/Lockup";
-import { ModuleTags } from "@/components/ModuleTags";
 import { Opening } from "@/components/Opening";
-import { Stage } from "@/components/Stage";
-import { areas, nav, phases } from "@/lib/content";
-import { BEAT, CYCLE_END, MODULES_END, TOTAL } from "@/lib/scene/script";
+import { Reveal } from "@/components/Reveal";
+import { Rotator } from "@/components/Rotator";
+import { Sectors } from "@/components/Sectors";
+import { areas, heroWords, modules, nav, sectors, whatsapp } from "@/lib/content";
 
-/** Janela em que um texto aparece: começa a entrar, entrou, começa a sair, saiu. Em telas roladas. */
-const show = (...at: [number, number, number, number]) => ({ "data-show": at.map((n) => n.toFixed(3)).join(" ") });
-const mark = (at: number) => ({ "--at": at }) as CSSProperties;
+/** A frase grande: palavras-chave ficam pretas, o resto cinza, e todas começam apagadas. */
+const thesis: [string, boolean][] = [
+  ["Construir", false], ["um", false], ["agente", false], ["ficou", false], ["fácil.", false],
+  ["Difícil", true], ["é", true], ["colocá-lo", true], ["para", true], ["trabalhar", true],
+  ["dentro", false], ["da", false], ["sua", false], ["operação,", false],
+  ["com", true], ["segurança,", true], ["todos", true], ["os", true], ["dias.", true],
+];
+
+/** Onde as etiquetas dos módulos flutuam na faixa de seda, em % da largura e da altura. */
+const spots = [
+  [14, 22], [70, 16], [84, 44], [8, 58], [76, 74], [22, 84], [52, 84],
+];
 
 export default function Home() {
-  const phase = (BEAT.phases[1] - BEAT.phases[0]) / phases.length;
-
   return (
     <>
       <a className="skip" href="#diagnostico">Ir para o contato</a>
-      <Stage />
-
-      <header className="top">
-        <div className="wrap">
-          <a href="#inicio" aria-label="Toruz AI, início"><Lockup /></a>
-          <nav aria-label="Principal">
-            {nav.map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}
-          </nav>
-          <a className="pill small" href="#diagnostico">Agendar diagnóstico</a>
-        </div>
-      </header>
+      <Header />
+      <Reveal />
 
       <main>
         <Opening>
           <section className="hero over">
             <div className="wrap hero-row">
-              <h1>IA aplicada para operações físicas</h1>
+              <h1>
+                IA aplicada para <Rotator words={heroWords} />
+                <span className="sr">{heroWords.join(", ")}</span>
+              </h1>
               <div className="hero-side">
-                <p>A Toruz AI desenha, constrói e opera sistemas de agentes que ligam todas as áreas da sua empresa em um só ciclo.</p>
+                <p>A Toruz AI desenha, constrói e opera sistemas de agentes para empresas que não podem parar.</p>
                 <div className="actions">
                   <a className="pill" href="#diagnostico">Agendar diagnóstico</a>
-                  <a className="pill ghost" href="#ciclo">Ver o ciclo</a>
+                  <a className="pill ghost" href="#plataforma">Conhecer a plataforma</a>
                 </div>
               </div>
             </div>
@@ -51,106 +50,125 @@ export default function Home() {
           </section>
         </Opening>
 
-        <div className="track" data-track style={{ "--total": TOTAL } as CSSProperties}>
-          <span id="ciclo" className="mark" style={mark(BEAT.cycle + 0.02)} />
-          <span id="controle" className="mark" style={mark(BEAT.gate[0] + 0.15)} />
-          <span id="modulos" className="mark" style={mark(BEAT.modules + 0.1)} />
-          <span id="etapas" className="mark" style={mark(BEAT.phases[0] + 0.1)} />
+        <div className="white">
+          <section className="w-sec problems" aria-labelledby="problemas">
+            <Carousel title={<h2 id="problemas" data-reveal>Os problemas que mais pesam na operação.</h2>}>
+              {sectors.map((s) => (
+                <li key={s.id} className="card">
+                  <img src={`/fotos/${s.photo}-v.webp`} alt="" loading="lazy" />
+                  <span className="card-name">{s.name}</span>
+                  <p>{s.card}</p>
+                </li>
+              ))}
+            </Carousel>
+          </section>
 
-          <div className="stage">
-            <section className="act say" {...show(0.7, 0.84, BEAT.people[1] - 0.06, BEAT.people[1] + 0.14)}>
-              <p className="statement wrap">
-                <Lit at={[0.76, 1.06]}>Empresas físicas movem coisas reais:</Lit>{" "}
-                <br />
-                <Lit at={[BEAT.jet[0] - 0.06, BEAT.jet[0]]}>aviões,</Lit>{" "}
-                <Lit at={[BEAT.fan[0] - 0.06, BEAT.fan[0]]}>peças,</Lit>{" "}
-                <Lit at={[BEAT.drop[0] - 0.06, BEAT.drop[0]]}>combustível,</Lit>{" "}
-                <Lit at={[BEAT.people[0] - 0.06, BEAT.people[0]]}>pessoas.</Lit>
-              </p>
-            </section>
+          <section className="w-sec thesis" aria-label="O que a Toruz resolve">
+            <p className="w-wrap" data-words>
+              {thesis.map(([w, key], k) => (
+                <span key={k} data-key={key || undefined}>{w} </span>
+              ))}
+            </p>
+          </section>
 
-            <section className="act say" {...show(BEAT.papers[0] - 0.26, BEAT.papers[0] - 0.08, BEAT.papers[1] - 0.1, BEAT.papers[1] + 0.12)}>
-              <p className="statement wrap">
-                <Lit at={[BEAT.papers[0] - 0.12, BEAT.papers[0] + 0.56]}>Por trás de cada movimento existe uma pilha de notas, cotações, documentos e planilhas.</Lit>
-              </p>
-            </section>
-
-            <section className="act say" {...show(BEAT.close[0] - 0.22, BEAT.close[0], BEAT.close[1] - 0.06, BEAT.close[1] + 0.14)}>
-              <div className="wrap closing">
-                <h2 className="statement">A Toruz AI fecha esse ciclo.</h2>
-                <p>
-                  <Lit at={[BEAT.close[0] + 0.12, BEAT.close[0] + 0.66]}>Ligamos cada área da operação a uma camada de agentes que lê, decide e executa, e devolve tudo como informação para a próxima decisão.</Lit>
-                </p>
-              </div>
-            </section>
-
-            <section className="act cycle" aria-label="O ciclo, etapa por etapa" {...show(BEAT.cycle - 0.34, BEAT.cycle - 0.12, CYCLE_END - 0.14, CYCLE_END + 0.02)}>
-              <CycleSteps />
-            </section>
-
-            <section className="act hole" {...show(BEAT.ring[0] - 0.22, BEAT.ring[0] - 0.02, BEAT.ring[0] + 0.32, BEAT.ring[0] + 0.44)}>
-              <p className="core">O torus é um círculo que gira em torno de um eixo. Tudo o que sai do centro percorre a forma e volta a ele.</p>
-            </section>
-            <section className="act hole" {...show(BEAT.ring[0] + 0.44, BEAT.ring[0] + 0.58, BEAT.ring[1] + 0.06, BEAT.ring[1] + 0.26)}>
-              <p className="statement core wide">Menos retrabalho. Nenhum prazo perdido. Uma empresa que funciona como um sistema.</p>
-            </section>
-
-            <section className="act control" {...show(BEAT.gate[0] - 0.24, BEAT.gate[0], BEAT.gate[1], BEAT.gate[1] + 0.22)}>
-              <div className="wrap control-row">
-                <div>
-                  <h2>O agente executa. Uma pessoa aprova.</h2>
-                  <p className="lead">Cada agente tem um dono humano, um registro de tudo o que fez e um ponto de aprovação.</p>
-                </div>
-                <Approval />
-              </div>
-            </section>
-
-            <section className="act modules" {...show(BEAT.modules - 0.28, BEAT.modules - 0.06, MODULES_END + 0.06, MODULES_END + 0.26)}>
-              <h2 className="wrap">Um sistema só para a empresa inteira, não automações soltas</h2>
-              <ModuleTags />
-            </section>
-
-            <section className="act phases" {...show(BEAT.phases[0] - 0.28, BEAT.phases[0] - 0.06, BEAT.phases[1] + 0.04, BEAT.phases[1] + 0.28)}>
-              <div className="wrap">
-                <h2>Você sabe o retorno antes de construir</h2>
-                <ol>
-                  {phases.map((p, i) => (
-                    <li key={p.name} data-lit={(BEAT.phases[0] - 0.02 + i * phase * 0.92).toFixed(3)} data-focus={`${i ? (BEAT.phases[0] + i * phase * 0.96).toFixed(3) : 0} ${i === phases.length - 1 ? 99 : (BEAT.phases[0] + (i + 1) * phase * 0.96).toFixed(3)}`}>
-                      <h3>{p.name}</h3>
-                      <p className="time">{p.time}</p>
-                      <p>{p.does}</p>
-                      <p className="terms">{p.terms}</p>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            </section>
-
-            <section className="act say last" {...show(BEAT.end - 0.3, BEAT.end - 0.02, TOTAL + 0.35, TOTAL + 0.75)}>
-              <p className="statement wrap tagline" lang="en">Intelligence comes full circle.</p>
-            </section>
-          </div>
-        </div>
-
-        <section id="diagnostico" className="contact-act">
-          <div className="wrap">
-            <div>
-              <h2>Comece pelo diagnóstico da sua operação</h2>
-              <p className="lead">Conte onde a sua equipe perde mais tempo. A primeira conversa define o que vale a pena mapear.</p>
+          <section id="plataforma" className="platform" aria-labelledby="plataforma-titulo">
+            <div className="silk" aria-hidden="true">
+              <img src="/fotos/escuro.webp" alt="" loading="lazy" />
+              <img src="/fotos/seda.webp" alt="" loading="lazy" className="top" />
             </div>
-            <ContactForm />
-          </div>
-        </section>
+            <div className="dots" aria-hidden="true" />
+            <div className="band">
+              {modules.map((m, k) => (
+                <span key={m.name} className="tagline" style={{ left: `${spots[k][0]}%`, top: `${spots[k][1]}%`, animationDelay: `${-k * 1.7}s` }} aria-hidden="true">
+                  <i />{m.name}
+                </span>
+              ))}
+              <div className="band-copy" data-reveal>
+                <p className="band-brand"><b>Toruz</b> AI</p>
+                <h2 id="plataforma-titulo">Uma camada de agentes para a empresa inteira.</h2>
+                <p>Cada agente tem um dono humano, um registro de tudo o que fez e um ponto de aprovação.</p>
+                <details className="modules">
+                  <summary className="chip-btn">Ver os módulos</summary>
+                  <ul>
+                    {modules.map((m) => (
+                      <li key={m.name}><h3>{m.name}</h3><p>{m.does}</p></li>
+                    ))}
+                  </ul>
+                </details>
+              </div>
+            </div>
+
+            <div id="como" className="duo w-wrap">
+              <article className="dark-card" data-reveal>
+                <img src="/fotos/industria.webp" alt="" loading="lazy" />
+                <div>
+                  <h3>Diagnóstico antes de construir.</h3>
+                  <p>Entrevistamos cada área e colocamos as oportunidades em ordem, por horas e reais.</p>
+                  <a className="chip-btn" href="#diagnostico">Agendar diagnóstico</a>
+                </div>
+              </article>
+              <article className="dark-card" data-reveal>
+                <img src="/fotos/combustivel.webp" alt="" loading="lazy" />
+                <div>
+                  <h3>Operação contínua, não projeto.</h3>
+                  <p>Um módulo por vez em produção. Depois: monitoramento, correções, novos agentes e um relatório mensal.</p>
+                  <a className="chip-btn" href="#equipe">Como trabalhamos</a>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section id="setores" className="w-sec sectors" aria-labelledby="setores-titulo">
+            <h2 id="setores-titulo" className="w-wrap center" data-reveal>Dentro de operações que não podem parar</h2>
+            <div className="w-wrap">
+              <Sectors />
+            </div>
+          </section>
+
+          <section id="equipe" className="team" aria-labelledby="equipe-titulo">
+            <img className="team-bg" src="/fotos/equipe.webp" alt="" loading="lazy" />
+            <div className="w-wrap team-row" data-reveal>
+              <h2 id="equipe-titulo">A equipe que coloca agentes para trabalhar.</h2>
+              <p>Desenhamos com cada área, construímos em ciclos de duas semanas e seguimos operando com você.</p>
+            </div>
+            <div className="w-wrap team-cards">
+              <div id="diagnostico" className="light-card" tabIndex={-1}>
+                <h3>Agendar diagnóstico</h3>
+                <ContactForm />
+              </div>
+              <a className="glass-card" href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener">
+                <h3>Falar no WhatsApp</h3>
+                <span className="arrow" aria-hidden="true">→</span>
+              </a>
+            </div>
+          </section>
+        </div>
       </main>
 
       <footer className="foot">
-        <div className="wrap">
-          <Lockup />
-          <nav aria-label="Rodapé">
-            {nav.map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}
+        <div className="w-wrap foot-grid">
+          <div className="foot-brand">
+            <Lockup />
+            <p>Transforme sua operação com a Toruz AI.</p>
+            <a className="pill small" href="#diagnostico">Agendar diagnóstico</a>
+            <p className="fine">© 2026 Toruz AI</p>
+          </div>
+          <nav aria-label="Plataforma">
+            <h4>Plataforma</h4>
+            {modules.map((m) => <a key={m.name} href="#plataforma">{m.name}</a>)}
           </nav>
-          <p>© 2026 Toruz AI</p>
+          <nav aria-label="Setores">
+            <h4>Setores</h4>
+            {sectors.map((s) => <a key={s.id} href="#setores">{s.name}</a>)}
+          </nav>
+          <nav aria-label="Empresa">
+            <h4>Empresa</h4>
+            {nav.map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}
+            <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener">WhatsApp</a>
+          </nav>
         </div>
+        <p className="foot-tag w-wrap" lang="en">Intelligence comes full circle.</p>
+        <p className="foot-word" aria-hidden="true">toruz</p>
       </footer>
     </>
   );
