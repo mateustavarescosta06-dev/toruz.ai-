@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { Motes } from "@/lib/abertura/particulas";
 
 /** Quadros pré-renderizados da abertura, em /public/abertura/v2: "d" em 16:9, "m" recortado ao centro para telas em pé. */
 const COUNT = 242;
@@ -43,6 +44,7 @@ export function Opening({ children }: { children: ReactNode }) {
   const view = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const gridRef = useRef<HTMLCanvasElement>(null);
+  const motesRef = useRef<HTMLCanvasElement>(null);
   const copy = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -50,12 +52,16 @@ export function Opening({ children }: { children: ReactNode }) {
     const stage = view.current;
     const cv = canvas.current;
     const gv = gridRef.current;
+    const mv = motesRef.current;
     const text = copy.current;
-    if (!box || !stage || !cv || !gv || !text) return;
+    if (!box || !stage || !cv || !gv || !mv || !text) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = cv.getContext("2d", { alpha: false });
     const gx = gv.getContext("2d");
-    if (!ctx || !gx) return;
+    const mx = mv.getContext("2d");
+    if (!ctx || !gx || !mx) return;
+    const small = window.matchMedia("(max-width: 860px)").matches;
+    const motes = new Motes(small);
 
     const set = window.matchMedia("(max-aspect-ratio: 1/1)").matches ? "m" : "d";
     const frames: (HTMLImageElement | null)[] = new Array(COUNT).fill(null);
@@ -102,8 +108,9 @@ export function Opening({ children }: { children: ReactNode }) {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = Math.round(stage.clientWidth * dpr);
       h = Math.round(stage.clientHeight * dpr);
-      cv.width = gv.width = w;
-      cv.height = gv.height = h;
+      cv.width = gv.width = mv.width = w;
+      cv.height = gv.height = mv.height = h;
+      motes.resize(w, h, dpr);
       ctx.imageSmoothingQuality = "high";
       // Ladrilhos de uns 6% da largura, como no Terminal.
       tile = Math.max(64 * dpr, Math.round(w / 17));
@@ -129,11 +136,13 @@ export function Opening({ children }: { children: ReactNode }) {
       return range > 0 ? clamp((window.scrollY - box.offsetTop) / range) : 0;
     };
 
-    const draw = (img: HTMLImageElement) => {
+    const draw = (img: HTMLImageElement, alpha = 1) => {
+      ctx.globalAlpha = alpha;
       const s = Math.max(w / img.naturalWidth, h / img.naturalHeight);
       const dw = img.naturalWidth * s;
       const dh = img.naturalHeight * s;
       ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      ctx.globalAlpha = 1;
     };
 
     /** A grade: ladrilhos de cantos arredondados, contornados de leve; os pontos acendem os vizinhos. */
@@ -194,25 +203,83 @@ export function Opening({ children }: { children: ReactNode }) {
     };
 
     let at = progress();
+    let vel = 0;
     let last = performance.now();
     let raf = 0;
     let lastText = -1;
     let lastVideo = -1;
+    let lastFrame = -1;
+
+    // Mouse (ou inclinação do celular) e cursor, para a profundidade e as partículas.
+    let aimX = 0;
+    let aimY = 0;
+    let lookX = 0;
+    let lookY = 0;
+    let cursor: [number, number] | null = null;
+    const onPointer = (e: PointerEvent) => {
+      aimX = (e.clientX / window.innerWidth) * 2 - 1;
+      aimY = (e.clientY / window.innerHeight) * 2 - 1;
+      cursor = e.pointerType === "mouse" ? [e.clientX / window.innerWidth, e.clientY / window.innerHeight] : null;
+    };
+    const onLeave = () => (cursor = null);
+    const onTilt = (e: DeviceOrientationEvent) => {
+      if (e.gamma == null || e.beta == null) return;
+      aimX = Math.max(-1, Math.min(1, e.gamma / 25));
+      aimY = Math.max(-1, Math.min(1, (e.beta - 45) / 25));
+    };
+    window.addEventListener("pointermove", onPointer, { passive: true });
+    document.addEventListener("pointerleave", onLeave);
+    window.addEventListener("deviceorientation", onTilt);
 
     const tick = (now: number) => {
       const dt = Math.min(Math.max((now - last) / 1000, 0.001), 0.1);
       last = now;
       const goal = progress();
-      at += (goal - at) * (1 - Math.exp(-dt * 9));
-      if (Math.abs(goal - at) < 0.0002) at = goal;
+      // Mola amortecida: a cena tem peso, acelera e assenta, em vez de seguir a rolagem seca.
+      const k = 46;
+      vel += ((goal - at) * k - vel * 2 * Math.sqrt(k) * 0.92) * dt;
+      at += vel * dt;
+      if (Math.abs(goal - at) < 0.00015 && Math.abs(vel) < 0.0005) {
+        at = goal;
+        vel = 0;
+      }
+      at = Math.min(1, Math.max(0, at));
+      const range = Math.max(1, (box.offsetHeight - window.innerHeight) / window.innerHeight);
+      const speed = vel * range;
 
+      lookX += (aimX - lookX) * (1 - Math.exp(-dt * 3));
+      lookY += (aimY - lookY) * (1 - Math.exp(-dt * 3));
+
+      // Entre dois quadros, mistura os dois: o vídeo desliza em vez de pular.
       const v = Math.min(1, at / VIDEO_END);
-      const img = nearest(Math.round(v * (COUNT - 1)));
-      if (img && (img !== shown || dirty)) {
-        draw(img);
-        shown = img;
-        dirty = false;
-        cv.dataset.ready = "";
+      const fr = v * (COUNT - 1);
+      const i0 = Math.floor(fr);
+      const t = fr - i0;
+      const a0 = frames[i0];
+      const a1 = frames[Math.min(COUNT - 1, i0 + 1)];
+      if (Math.abs(fr - lastFrame) > 0.004 || dirty) {
+        if (a0 && a1) {
+          draw(a0);
+          if (t > 0.02) draw(a1, t);
+          shown = a0;
+        } else {
+          const img = nearest(Math.round(fr));
+          if (img) {
+            draw(img);
+            shown = img;
+          }
+        }
+        if (shown) {
+          lastFrame = fr;
+          dirty = false;
+          cv.dataset.ready = "";
+        }
+      }
+
+      // Profundidade: a imagem inclina e desliza de leve com o mouse e com a rolagem, como uma janela 3D.
+      {
+        const push = Math.max(-1, Math.min(1, speed * 0.6));
+        cv.style.transform = `perspective(1400px) rotateY(${(lookX * 2.2).toFixed(3)}deg) rotateX(${(-lookY * 1.6 - push * 0.8).toFixed(3)}deg) translate3d(${(-lookX * 14).toFixed(2)}px, ${(-lookY * 10 + push * 10).toFixed(2)}px, 0) scale(${(1.07 + Math.abs(push) * 0.015).toFixed(4)})`;
       }
 
       // O texto sai em foco assim que a árvore começa a virar.
@@ -231,6 +298,7 @@ export function Opening({ children }: { children: ReactNode }) {
         cv.style.opacity = fade.toFixed(3);
       }
       paintGrid(ramp(at, 0.78, 0.94), now / 1000);
+      motes.frame(mx, dt, now / 1000, v, [lookX, lookY], cursor, speed, 1 - ramp(at, 0.8, 0.9));
       raf = requestAnimationFrame(tick);
     };
 
@@ -249,6 +317,9 @@ export function Opening({ children }: { children: ReactNode }) {
     return () => {
       alive = false;
       cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove", onPointer);
+      document.removeEventListener("pointerleave", onLeave);
+      window.removeEventListener("deviceorientation", onTilt);
       io.disconnect();
       ro.disconnect();
     };
@@ -262,6 +333,7 @@ export function Opening({ children }: { children: ReactNode }) {
           <img src={src("d", 0)} alt="" fetchPriority="high" />
         </picture>
         <canvas ref={canvas} aria-hidden="true" />
+        <canvas ref={motesRef} className="motes" aria-hidden="true" />
         <canvas ref={gridRef} className="grid" aria-hidden="true" />
         <div ref={copy} className="opening-copy">{children}</div>
       </div>

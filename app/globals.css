@@ -86,7 +86,8 @@ p { text-wrap: pretty; }
 .opening-view picture, .opening-view img, .opening-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .opening-view img { object-fit: cover; }
 .opening-view canvas { opacity: 0; }
-.opening-view canvas[data-ready], .opening-view canvas.grid { opacity: 1; }
+.opening-view canvas[data-ready], .opening-view canvas.grid, .opening-view canvas.motes { opacity: 1; }
+.opening-view canvas:not(.grid):not(.motes) { transform: scale(1.07); transform-origin: 50% 45%; will-change: transform; }
 .opening-copy { position: absolute; inset: 0; }
 /* Com o vídeo já no canvas, a imagem estática sai de baixo dele, para o preto do fim aparecer. */
 .opening-view:has(canvas[data-ready]) picture { visibility: hidden; }
