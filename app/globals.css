@@ -306,31 +306,37 @@ p { text-wrap: pretty; }
 .tagline.done i { box-shadow: inset 0 0 0 4px #3a9b5c, inset 0 0 0 6px var(--branco); background: #3a9b5c; }
 @keyframes caret { 50% { opacity: 0; } }
 
-/* Agentes em ação: o registro ao vivo de um ciclo de exemplo */
-.feed-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; gap: clamp(32px, 6vw, 96px); }
-.kicker { margin-bottom: 14px; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: #8a8a8a; }
-.feed-copy h2 { color: var(--tinta); }
-.feed-copy > p:not(.kicker) { margin-top: 18px; max-width: 30rem; color: #5c5c5c; }
-.feed-copy .fine { margin-top: 12px; font-size: .875rem; color: #9a9a9a; }
-.feed { position: relative; min-height: 500px; padding: 20px 22px 8px; overflow: hidden; border-radius: 18px; background: var(--branco); box-shadow: 0 0 0 1px #ececec, 0 30px 80px rgb(0 0 0 / .08); }
-.feed::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: linear-gradient(90deg, #e5483f, #f08a32, #f4c040, #4fb25c, #3a86d8, #7b6fe0); opacity: .85; }
-.feed-head { display: flex; align-items: center; gap: 10px; padding-bottom: 14px; font-size: .9375rem; font-weight: 600; }
-.feed-sub { font-weight: 400; color: #9a9a9a; }
-.live-dot { width: 8px; height: 8px; border-radius: 50%; background: #3a9b5c; box-shadow: 0 0 0 0 rgb(58 155 92 / .5); animation: pulse 1.8s infinite; }
-@keyframes pulse { 70% { box-shadow: 0 0 0 8px rgb(58 155 92 / 0); } 100% { box-shadow: 0 0 0 0 rgb(58 155 92 / 0); } }
-.feed-list { display: grid; }
-.feed-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 14px 10px; border-top: 1px solid #f1f1f1; animation: row-in .6s cubic-bezier(.2, .8, .2, 1) both; transition: background-color .5s; }
-@keyframes row-in { from { opacity: 0; transform: translateY(-10px); } }
-.feed-row p { font-size: .875rem; line-height: 1.45; color: #5c5c5c; }
-.feed-row .feed-step { font-weight: 600; color: var(--tinta); }
-.feed-step em { margin-left: 6px; font-size: .75rem; font-style: normal; font-weight: 400; color: #9a9a9a; }
-.who { width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; }
-.who.agent { background: conic-gradient(#e5483f, #f08a32, #f4c040, #4fb25c, #3a86d8, #7b6fe0, #e5483f); box-shadow: inset 0 0 0 5px var(--branco); outline: 1px solid #e6e6e6; }
-.who.person { background: var(--tinta); }
-.feed-state { align-self: center; padding: 4px 10px; border-radius: 999px; background: #f3f3f3; font-size: .75rem; white-space: nowrap; color: #5c5c5c; }
-.feed-state.ok { background: #eaf6ee; color: #23733f; }
-.feed-row.waiting { border-radius: 12px; background: linear-gradient(90deg, rgb(255 214 170 / .22), rgb(170 210 255 / .22)); }
-.feed-row .chip-btn { --dot-size: 24px; align-self: center; min-height: 34px; font-size: .8125rem; }
+/* O que os agentes fazem, área por área: presa à tela enquanto a rolagem passa pelas áreas */
+.flow { position: relative; height: calc(var(--n) * 55svh + 100svh); }
+.flow-stage { position: sticky; top: 0; display: flex; align-items: center; height: 100svh; }
+.flow-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: clamp(32px, 6vw, 110px); }
+.flow-left { position: relative; padding-left: 26px; }
+.kicker { margin-bottom: 18px; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: #8a8a8a; }
+.flow-list { display: grid; gap: 2px; }
+.flow-list li { display: flex; align-items: center; gap: 14px; font-size: clamp(1.5rem, 2.6vw, 2.5rem); font-weight: 300; line-height: 1.2; letter-spacing: -0.04em; color: #d8d8d8; transition: color .5s, transform .6s cubic-bezier(.2, .8, .2, 1); }
+.flow-list li::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--hue); opacity: 0; transform: scale(.4); transition: opacity .4s, transform .5s cubic-bezier(.2, .8, .2, 1); }
+.flow-list li[data-past] { color: #b9b9b9; }
+.flow-list li[data-now] { color: var(--tinta); transform: translateX(6px); }
+.flow-list li[data-now]::before { opacity: 1; transform: none; }
+/* A linha de progresso: cinza e enchendo em arco-íris conforme a rolagem passa pelas áreas. */
+.flow-bar { position: absolute; left: 0; top: 34px; bottom: 6px; width: 2px; border-radius: 2px; background: #ededed; }
+.flow-bar::after { content: ""; position: absolute; inset: 0 0 auto; height: calc(var(--p, 0) * 100%); border-radius: inherit; background: linear-gradient(#e5483f, #f08a32, #e0b23a, #4fb25c, #3a86d8, #8b62d6); }
+.flow-right { min-height: 360px; }
+.flow-lead { font-size: clamp(1.35rem, 2vw, 1.8rem); font-weight: 300; line-height: 1.25; letter-spacing: -0.035em; color: var(--tinta); animation: focus-in .7s both; }
+@keyframes focus-in { from { opacity: 0; filter: blur(8px); transform: translateY(8px); } }
+.flow-lines { display: grid; margin-top: 26px; }
+.flow-lines li { display: grid; grid-template-columns: 14px minmax(0, 1fr); column-gap: 14px; row-gap: 3px; padding: 15px 12px 15px 0; border-top: 1px solid #efefef; animation: line-in .5s cubic-bezier(.2, .8, .2, 1) both; transition: background-color .5s; }
+@keyframes line-in { from { opacity: 0; transform: translateY(8px); } }
+.flow-mark { grid-row: span 2; width: 8px; height: 8px; margin-top: 8px; border-radius: 50%; background: var(--hue); box-shadow: 0 0 0 4px color-mix(in srgb, var(--hue) 16%, transparent); }
+.flow-lines li[data-state="typing"] .flow-mark { animation: blink .7s ease-in-out infinite alternate; }
+@keyframes blink { to { opacity: .35; } }
+.flow-text { font-size: 1.0625rem; line-height: 1.45; color: #2a2a2c; }
+.flow-caret { display: inline-block; width: 1.5px; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--tinta); animation: caret .8s steps(1) infinite; }
+.flow-status { grid-column: 2; min-height: 1.2em; font-size: .8125rem; color: #9a9a9a; }
+.flow-status button { padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--tinta); cursor: pointer; text-decoration: underline; text-decoration-color: var(--hue); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.flow-lines li[data-state="waiting"] { border-radius: 0 10px 10px 0; background: linear-gradient(90deg, color-mix(in srgb, var(--hue) 10%, transparent), transparent 75%); }
+.flow-lines li[data-state="waiting"] .flow-status { color: #6b6b6b; }
+.flow-lines li[data-state="you"] .flow-status, .flow-lines li[data-state="team"] .flow-status { color: #23733f; }
 
 /* Abas de setores: barra de tempo na aba ativa e a foto aproximando devagar */
 .tabs button { position: relative; }
@@ -393,10 +399,15 @@ p { text-wrap: pretty; }
   .hero.over .areas { display: none; }
   .card { flex-basis: 76vw; }
   .modules ul { grid-template-columns: minmax(0, 1fr); }
-  .feed-grid { grid-template-columns: minmax(0, 1fr); }
-  .feed { min-height: 520px; padding-inline: 14px; }
-  .feed-row { grid-template-columns: 22px minmax(0, 1fr); }
-  .feed-row > :last-child { grid-column: 2; justify-self: start; }
+  .flow { height: calc(var(--n) * 62svh + 100svh); }
+  .flow-stage { align-items: flex-start; }
+  .flow-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-top: calc(var(--bar-top) + var(--bar-h) + 14px); }
+  .flow-left { padding-left: 0; }
+  .flow-list { display: flex; gap: 18px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+  .flow-list::-webkit-scrollbar { display: none; }
+  .flow-list li { font-size: 1.25rem; }
+  .flow-list li[data-now] { transform: none; }
+  .flow-bar { display: none; }
   .duo { grid-template-columns: minmax(0, 1fr); }
   .sector { aspect-ratio: 3 / 4; min-height: 0; }
   .team-row, .team-cards { grid-template-columns: minmax(0, 1fr); }
@@ -415,5 +426,5 @@ p { text-wrap: pretty; }
   .hero-row > *, .areas, .rotator span, .sector-copy { animation: none; }
   .tagline { animation: none; }
   [data-reveal], .js h2[data-split] .wd { transition: none; }
-  .silk .top, .sector img[data-on], .tab-time, .feed-row { animation: none; }
+  .silk .top, .sector img[data-on], .tab-time, .flow-lines li, .flow-lead { animation: none; }
 }

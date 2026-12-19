@@ -1,5 +1,5 @@
-import { AgentFeed } from "@/components/AgentFeed";
 import { AgentTags } from "@/components/AgentTags";
+import { AreasFlow } from "@/components/AreasFlow";
 import { Carousel } from "@/components/Carousel";
 import { Cursor } from "@/components/Cursor";
 import { ContactForm } from "@/components/ContactForm";
@@ -61,6 +61,8 @@ export default function Home() {
             </p>
           </section>
 
+          <AreasFlow />
+
           <section className="w-sec problems" aria-labelledby="problemas">
             <Carousel title={<h2 id="problemas" data-reveal>Os problemas que mais pesam na operação.</h2>}>
               {cases.map((c) => (
@@ -113,18 +115,6 @@ export default function Home() {
                   <a className="chip-btn" href="#equipe">Como trabalhamos</a>
                 </div>
               </article>
-            </div>
-          </section>
-
-          <section className="w-sec feed-sec" aria-labelledby="feed-titulo">
-            <div className="w-wrap feed-grid">
-              <div className="feed-copy" data-reveal>
-                <p className="kicker">Agentes em ação</p>
-                <h2 id="feed-titulo">Cada passo registrado. Cada decisão com dono.</h2>
-                <p>Os agentes fazem o trabalho repetitivo e param onde uma pessoa precisa decidir. Tudo fica no registro, do pedido à nota.</p>
-                <p className="fine">Exemplo ilustrativo. Experimente aprovar.</p>
-              </div>
-              <AgentFeed />
             </div>
           </section>
 

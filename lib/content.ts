@@ -9,7 +9,7 @@ export const nav = [
 ];
 
 /** O final do título da abertura, que troca sozinho. */
-export const heroWords = ["aviação executiva", "distribuição", "brokers", "indústria"];
+export const heroWords = ["o financeiro", "a auditoria", "as compras", "o marketing", "os sistemas", "a operação inteira"];
 
 export type Sector = { id: string; name: string; card: string; motto: string; photo: string; cycle?: string };
 
@@ -21,7 +21,7 @@ export const sectors: Sector[] = [
   { id: "industria", name: "Indústria", card: "Agentes que acompanham ordens de serviço e manutenção.", motto: "Ordem, custo e manutenção", photo: "industria", cycle: "servico" },
 ];
 
-export const areas = ["Financeiro", "Compras", "Estoque", "Documentos", "Operação", "Comercial", "Gestão"];
+export const areas = ["Financeiro", "Auditoria", "Compras", "Estoque", "Operação", "Comercial", "Marketing", "Sistemas", "Gestão"];
 
 export type Step = { name: string; agent: string; human: string };
 export type Cycle = { id: string; label: string; steps: Step[] };
@@ -61,9 +61,11 @@ export const modules = [
   { name: "Financeiro e fiscal", does: "Emite notas a partir do evento da operação, concilia recebimentos e cobra atrasos." },
   { name: "Compras e cotações", does: "Pede cotação a fornecedores, compara preço e prazo e monta o pedido para aprovação." },
   { name: "Estoque e ferramentas", does: "Registra entradas e saídas, controla calibração e avisa o ponto de reposição." },
-  { name: "Documentos", does: "Arquiva e lê documentos, avisa vencimentos com antecedência e monta dossiês de auditoria." },
+  { name: "Documentação e auditoria", does: "Arquiva e lê documentos, avisa vencimentos com antecedência e monta dossiês de auditoria." },
   { name: "Operação e agenda", does: "Programa equipe, recursos e turnos e consolida os relatórios de campo." },
   { name: "Comercial", does: "Responde pedidos de orçamento, qualifica clientes e agenda." },
+  { name: "Marketing", does: "Rascunha conteúdos a partir da operação, organiza os contatos que chegam e monta o relatório das campanhas." },
+  { name: "Sistemas e integrações", does: "Liga ERP, emissor de notas, e‑mail, WhatsApp e planilhas, e avisa quando algo para de sincronizar." },
   { name: "Painel de gestão", does: "Reúne os números de todas as áreas em uma visão semanal para a diretoria." },
 ];
 
@@ -91,14 +93,75 @@ export const cases: Case[] = [
 
 /** O que as etiquetas da faixa do produto digitam: tarefas curtas de agentes, tiradas dos módulos. */
 export const agentTasks = [
-  "Cotação de voo enviada",
   "Nota fiscal emitida",
-  "Recebimento conciliado",
-  "Pedido de compra montado",
-  "Estoque abaixo do mínimo",
-  "Calibração vencendo em 7 dias",
-  "Dossiê de auditoria pronto",
-  "Escala da equipe proposta",
+  "Contrato arquivado com prazos",
+  "Cotação enviada a fornecedores",
+  "Reposição de estoque sugerida",
+  "Escala da semana proposta",
   "Orçamento respondido",
+  "Post da semana rascunhado",
+  "ERP e planilhas sincronizados",
+  "Recebimentos conciliados",
+  "Dossiê de auditoria montado",
+  "Contatos do site organizados",
   "Painel semanal atualizado",
+]
+
+export type ServiceTask = { text: string; approval?: string };
+export type Service = { name: string; lead: string; tasks: ServiceTask[] };
+
+/**
+ * O que os agentes fazem, área por área. Exemplos de tarefas, sem números, clientes ou resultados.
+ * Em cada área, uma tarefa para e espera uma pessoa aprovar.
+ */
+export const services: Service[] = [
+  { name: "Financeiro e fiscal", lead: "Do pedido entregue à nota emitida, sem digitar duas vezes.", tasks: [
+    { text: "Nota fiscal emitida a partir do pedido entregue." },
+    { text: "Recebimentos do dia conciliados com o extrato." },
+    { text: "Clientes com boleto vencido avisados." },
+    { text: "Pagamento ao fornecedor pronto.", approval: "Aguarda o financeiro" },
+  ] },
+  { name: "Documentação e auditoria", lead: "Cada documento lido, arquivado e lembrado antes de vencer.", tasks: [
+    { text: "Contrato novo lido e arquivado com os prazos marcados." },
+    { text: "Certidão perto do vencimento: renovação pedida." },
+    { text: "Registro de quem aprovou o quê, em cada etapa." },
+    { text: "Dossiê de auditoria montado com notas, contratos e aprovações.", approval: "Aguarda o responsável pela auditoria" },
+  ] },
+  { name: "Compras", lead: "Da necessidade ao pedido, com as opções lado a lado.", tasks: [
+    { text: "Pedido de cotação enviado aos fornecedores." },
+    { text: "Propostas comparadas por preço e prazo." },
+    { text: "Pedido de compra montado com a melhor opção.", approval: "Aguarda suprimentos" },
+  ] },
+  { name: "Estoque", lead: "O que entra, o que sai e o que está acabando.", tasks: [
+    { text: "Entradas e saídas do dia registradas." },
+    { text: "Item abaixo do mínimo: reposição sugerida." },
+    { text: "Calibração de ferramenta agendada antes de vencer." },
+    { text: "Inventário do mês com divergências apontadas.", approval: "Aguarda o almoxarifado conferir" },
+  ] },
+  { name: "Operação", lead: "Equipe, recursos e prazos no mesmo lugar.", tasks: [
+    { text: "Escala da semana proposta com equipe e recursos." },
+    { text: "Relatórios de campo lidos e consolidados." },
+    { text: "Agenda ajustada depois de um atraso.", approval: "Aguarda a coordenação" },
+  ] },
+  { name: "Comercial", lead: "Nenhum pedido de orçamento esperando resposta.", tasks: [
+    { text: "Pedido de orçamento respondido pelo WhatsApp." },
+    { text: "Cliente qualificado e reunião agendada." },
+    { text: "Proposta montada com os valores do contrato.", approval: "Aguarda o comercial aprovar o preço" },
+  ] },
+  { name: "Marketing", lead: "O que acontece na operação vira conteúdo e contato.", tasks: [
+    { text: "Posts da semana rascunhados a partir das novidades." },
+    { text: "Contatos do site organizados por interesse." },
+    { text: "Relatório das campanhas da semana montado." },
+    { text: "Campanha pronta para publicar.", approval: "Aguarda o marketing" },
+  ] },
+  { name: "Sistemas e integrações", lead: "ERP, notas, e‑mail, WhatsApp e planilhas falando entre si.", tasks: [
+    { text: "ERP, emissor de notas e planilhas sincronizados." },
+    { text: "Falha de sincronização detectada e equipe avisada." },
+    { text: "Novo agente ligado ao sistema de chamados.", approval: "Aguarda o responsável de TI" },
+  ] },
+  { name: "Gestão", lead: "Os números de todas as áreas numa visão só.", tasks: [
+    { text: "Painel semanal atualizado com todas as áreas." },
+    { text: "Pendências da semana listadas por responsável." },
+    { text: "Resumo pronto para a reunião de diretoria.", approval: "Aguarda a diretoria" },
+  ] },
 ];
