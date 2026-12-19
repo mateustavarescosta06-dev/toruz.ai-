@@ -45,58 +45,50 @@ p { text-wrap: pretty; }
 
 /* Botões */
 /*
- * Botões: pílula clara com contorno fino de arco-íris e, à direita, um círculo com a seta.
- * No hover: um brilho iridescente segue o cursor dentro do botão (--px, --py), o círculo se enche de
- * arco-íris e a seta desliza; o botão é puxado de leve pelo cursor (--mx, --my). Ver Cursor.tsx.
+ * Botões: retângulos de cantos quase retos, em vidro cinza embaçado (como os painéis da Wonderful),
+ * com um quadradinho escuro com a seta à direita. No hover: um brilho branco bem suave segue o cursor
+ * (--px, --py), o vidro clareia e a seta desliza; o botão é puxado de leve pelo cursor (--mx, --my). Ver Cursor.tsx.
  */
 @property --glow { syntax: "<number>"; inherits: false; initial-value: 0; }
 @property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 .pill, .chip-btn, .arrow {
-  --fill: rgb(252 252 253 / .985);
+  --fill: rgb(244 244 246 / .72);
+  --fill-hover: rgb(250 250 251 / .86);
+  --line: rgb(255 255 255 / .55);
   --ink: var(--tinta);
   --dot: var(--tinta);
   --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h10M9 4l4 4-4 4'/%3E%3C/svg%3E");
-  --arrow-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h10M9 4l4 4-4 4'/%3E%3C/svg%3E");
-  --rainbow: linear-gradient(90deg, #e5483f, #f08a32, #f4c040, #4fb25c, #3a86d8, #7b6fe0);
-  position: relative; isolation: isolate;
+  position: relative; isolation: isolate; overflow: hidden;
   display: inline-flex; align-items: center; justify-content: space-between; gap: 14px;
-  border: 1.5px solid transparent; border-radius: 999px;
+  border: 1px solid var(--line); border-radius: 4px;
   background:
-    radial-gradient(140px circle at var(--px, 50%) var(--py, 50%), rgb(255 214 170 / calc(var(--glow) * .55)), rgb(170 210 255 / calc(var(--glow) * .45)) 45%, rgb(200 170 255 / calc(var(--glow) * .25)) 65%, transparent 80%) padding-box,
-    linear-gradient(var(--fill), var(--fill)) padding-box,
-    var(--rainbow) border-box;
-  color: var(--ink); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; white-space: nowrap; cursor: pointer;
+    radial-gradient(120px circle at var(--px, 50%) var(--py, 50%), rgb(255 255 255 / calc(var(--glow) * .55)), transparent 70%),
+    var(--fill);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3);
+  color: var(--ink); font-weight: 500; letter-spacing: -0.01em; line-height: 1.2; white-space: nowrap; cursor: pointer;
   transform: translate3d(var(--mx, 0px), var(--my, 0px), 0);
-  box-shadow: 0 10px 30px rgb(0 0 0 / .1);
-  transition: transform .5s cubic-bezier(.2, .8, .2, 1), --glow .5s, box-shadow .5s;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), 0 10px 28px -14px rgb(0 0 0 / .35);
+  transition: transform .5s cubic-bezier(.2, .8, .2, 1), --glow .5s, background-color .4s, box-shadow .5s;
 }
-/* O círculo com a seta, desenhado no próprio botão e posto depois do texto. */
+/* O quadradinho com a seta, desenhado no próprio botão e posto depois do texto. */
 .pill::before, .chip-btn::before {
-  content: ""; order: 2; flex: none; width: var(--dot-size, 36px); height: var(--dot-size, 36px); border-radius: 50%;
-  background: var(--arrow) center / 15px no-repeat, var(--dot);
-  transition: transform .6s cubic-bezier(.2, .8, .2, 1), background .4s;
+  content: ""; order: 2; flex: none; width: var(--dot-size, 36px); height: var(--dot-size, 36px); border-radius: 2px;
+  background: var(--arrow) 50% 50% / 14px no-repeat, var(--dot);
+  transition: background-position .5s cubic-bezier(.2, .8, .2, 1), transform .5s cubic-bezier(.2, .8, .2, 1);
 }
-/* O brilho de arco-íris por baixo do botão. */
-.pill::after, .chip-btn::after, .arrow::after {
-  content: ""; position: absolute; inset: 6px 12%; z-index: -1; border-radius: inherit;
-  background: var(--rainbow); filter: blur(16px); opacity: 0; transform: translateY(6px);
-  transition: opacity .5s, transform .5s cubic-bezier(.2, .8, .2, 1);
-}
-.pill:hover, .chip-btn:hover, .arrow:hover, a:hover > .arrow { --glow: 1; box-shadow: 0 14px 36px rgb(0 0 0 / .16); }
-.pill:hover::after, .chip-btn:hover::after, .arrow:hover::after, a:hover > .arrow::after { opacity: .45; transform: translateY(10px); }
-/* No hover, o círculo se enche de arco-íris girando e a seta desliza. */
-.pill:hover::before, .chip-btn:hover::before {
-  background: var(--arrow-hover) center / 15px no-repeat, conic-gradient(from var(--spin), #e5483f, #f08a32, #f4c040, #4fb25c, #3a86d8, #7b6fe0, #e5483f);
-  transform: translateX(3px) rotate(-8deg);
-  animation: spin 2.4s linear infinite;
-}
-@keyframes spin { to { --spin: 360deg; } }
-.pill:active, .chip-btn:active, .arrow:active { transform: translate3d(var(--mx, 0px), var(--my, 0px), 0) scale(.97); transition-duration: .15s; }
-.pill:focus-visible, .chip-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 999px; }
-.pill { min-height: 52px; padding: 7px 7px 7px 24px; font-size: 1rem; }
-.pill.ghost { --fill: rgb(20 21 25 / .9); --ink: var(--branco); --dot: var(--branco); --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23171719' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h10M9 4l4 4-4 4'/%3E%3C/svg%3E"); }
-.pill.small { --dot-size: 30px; min-height: 44px; padding: 6px 6px 6px 20px; font-size: .9375rem; }
-.chip-btn { --dot-size: 28px; min-height: 40px; padding: 5px 5px 5px 18px; font-size: .875rem; }
+.pill:hover, .chip-btn:hover, .arrow:hover, a:hover > .arrow { --glow: 1; --fill: var(--fill-hover); box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), 0 14px 32px -14px rgb(0 0 0 / .4); }
+/* No hover a seta sai pela direita e volta pela esquerda. */
+.pill:hover::before, .chip-btn:hover::before { animation: arrow-run .55s cubic-bezier(.2, .8, .2, 1); }
+@keyframes arrow-run { 45% { background-position: 160% 50%, 0 0; } 46% { background-position: -60% 50%, 0 0; } }
+.pill:active, .chip-btn:active, .arrow:active { transform: translate3d(var(--mx, 0px), var(--my, 0px), 0) scale(.98); transition-duration: .15s; }
+.pill:focus-visible, .chip-btn:focus-visible, .arrow:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.pill { min-height: 50px; padding: 6px 6px 6px 22px; font-size: 1rem; }
+/* Vidro escuro: sobre vídeo, fotos e as partes pretas. */
+.pill.ghost { --fill: rgb(255 255 255 / .1); --fill-hover: rgb(255 255 255 / .18); --line: rgb(255 255 255 / .22); --ink: var(--branco); --dot: rgb(255 255 255 / .92); --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23171719' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h10M9 4l4 4-4 4'/%3E%3C/svg%3E"); }
+.pill.small { --dot-size: 30px; min-height: 42px; padding: 5px 5px 5px 18px; font-size: .9375rem; }
+.chip-btn { --dot-size: 28px; min-height: 38px; padding: 4px 4px 4px 16px; font-size: .875rem; }
+/* Sobre o cartão claro, o vidro ganha um cinza um pouco mais firme para não sumir. */
+.light-card .pill { --fill: rgb(228 228 232 / .9); --fill-hover: rgb(220 220 225 / .95); --line: rgb(0 0 0 / .05); box-shadow: inset 0 1px 0 rgb(255 255 255 / .6); }
 .arrow { justify-content: center; }
 @media (prefers-reduced-motion: reduce) { .pill:hover::before, .chip-btn:hover::before { animation: none; } }
 .lockup { display: inline-flex; align-items: center; gap: 10px; font-size: 1.3125rem; line-height: 1; white-space: nowrap; }
@@ -204,7 +196,7 @@ p { text-wrap: pretty; }
 .problems { padding-top: clamp(110px, 12vw, 180px); }
 .head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 30px; }
 .arrows { display: flex; gap: 8px; flex: none; }
-.arrows button { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 50%; background: #f0f0f0; transition: background-color .2s; }
+.arrows button { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 4px; background: #f0f0f0; transition: background-color .2s; }
 .arrows button:hover { background: #e2e2e2; }
 .arrows svg { width: 14px; height: 14px; fill: none; stroke: #6b6b6b; stroke-width: 1.6; }
 .cards { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--w-pad); padding-inline: var(--w-pad); scrollbar-width: none; max-width: 1800px; margin-inline: auto; }
@@ -306,37 +298,124 @@ p { text-wrap: pretty; }
 .tagline.done i { box-shadow: inset 0 0 0 4px #3a9b5c, inset 0 0 0 6px var(--branco); background: #3a9b5c; }
 @keyframes caret { 50% { opacity: 0; } }
 
-/* O que os agentes fazem, área por área: presa à tela enquanto a rolagem passa pelas áreas */
-.flow { position: relative; height: calc(var(--n) * 55svh + 100svh); }
-.flow-stage { position: sticky; top: 0; display: flex; align-items: center; height: 100svh; }
-.flow-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: clamp(32px, 6vw, 110px); }
-.flow-left { position: relative; padding-left: 26px; }
-.kicker { margin-bottom: 18px; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: #8a8a8a; }
-.flow-list { display: grid; gap: 2px; }
-.flow-list li { display: flex; align-items: center; gap: 14px; font-size: clamp(1.5rem, 2.6vw, 2.5rem); font-weight: 300; line-height: 1.2; letter-spacing: -0.04em; color: #d8d8d8; transition: color .5s, transform .6s cubic-bezier(.2, .8, .2, 1); }
-.flow-list li::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--hue); opacity: 0; transform: scale(.4); transition: opacity .4s, transform .5s cubic-bezier(.2, .8, .2, 1); }
-.flow-list li[data-past] { color: #b9b9b9; }
-.flow-list li[data-now] { color: var(--tinta); transform: translateX(6px); }
-.flow-list li[data-now]::before { opacity: 1; transform: none; }
-/* A linha de progresso: cinza e enchendo em arco-íris conforme a rolagem passa pelas áreas. */
-.flow-bar { position: absolute; left: 0; top: 34px; bottom: 6px; width: 2px; border-radius: 2px; background: #ededed; }
-.flow-bar::after { content: ""; position: absolute; inset: 0 0 auto; height: calc(var(--p, 0) * 100%); border-radius: inherit; background: linear-gradient(#e5483f, #f08a32, #e0b23a, #4fb25c, #3a86d8, #8b62d6); }
-.flow-right { min-height: 360px; }
-.flow-lead { font-size: clamp(1.35rem, 2vw, 1.8rem); font-weight: 300; line-height: 1.25; letter-spacing: -0.035em; color: var(--tinta); animation: focus-in .7s both; }
+/* Um agente em cada área, como a Wonderful mostra os dela: lista à esquerda em que só a área ativa se abre,
+   cartão de céu embaçado à direita, com a esfera do agente, as ferramentas flutuando e a janela de trabalho. */
+.flow-sec { padding-top: clamp(110px, 13vw, 190px); }
+.flow-intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; }
+.flow-intro h2 { max-width: 15ch; }
+.flow-intro p { max-width: 31ch; padding-bottom: 6px; font-size: 1.0625rem; line-height: 1.45; color: #6b6b70; }
+.flow { position: relative; height: calc(var(--n) * 50svh + 100svh); }
+.flow-stage { position: sticky; top: 0; display: flex; align-items: center; height: 100svh; padding-top: 40px; }
+.flow-grid { display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr); align-items: center; gap: clamp(32px, 5vw, 96px); }
+
+.flow-list { padding: 0; list-style: none; border-bottom: 1px solid #e9e9ec; }
+.flow-list li { position: relative; border-top: 1px solid #e9e9ec; }
+/* O fio de cima da área ativa vai escurecendo da esquerda para a direita conforme a rolagem passa por ela. */
+.flow-rule { position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--tinta); transform: scaleX(0); transform-origin: 0 50%; }
+.flow-list li[data-now] .flow-rule { transform: scaleX(var(--q, 0)); }
+.flow-name { display: block; width: 100%; padding: 12px 0; border: 0; background: none; font: inherit; font-size: clamp(1.2rem, 1.6vw, 1.55rem); font-weight: 300; line-height: 1.2; letter-spacing: -0.03em; text-align: left; color: #b4b4ba; cursor: pointer; transition: color .45s; }
+.flow-name:hover { color: #6b6b70; }
+.flow-name:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+.flow-list li[data-now] .flow-name { color: var(--tinta); }
+.flow-desc { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .6s cubic-bezier(.2, .8, .2, 1); }
+.flow-desc p { min-height: 0; overflow: hidden; max-width: 36ch; font-size: .9375rem; line-height: 1.5; color: #6b6b70; opacity: 0; transition: opacity .35s; }
+.flow-list li[data-now] .flow-desc { grid-template-rows: 1fr; }
+.flow-list li[data-now] .flow-desc p { padding-bottom: 16px; opacity: 1; transition-delay: .15s; }
+.flow-lead-m { display: none; }
 @keyframes focus-in { from { opacity: 0; filter: blur(8px); transform: translateY(8px); } }
-.flow-lines { display: grid; margin-top: 26px; }
-.flow-lines li { display: grid; grid-template-columns: 14px minmax(0, 1fr); column-gap: 14px; row-gap: 3px; padding: 15px 12px 15px 0; border-top: 1px solid #efefef; animation: line-in .5s cubic-bezier(.2, .8, .2, 1) both; transition: background-color .5s; }
+
+/* O cartão: céu claro embaçado, com grão, tingido de leve pela cor da área. */
+.flow-scene { position: relative; isolation: isolate; height: clamp(460px, calc(100svh - 190px), 590px); overflow: hidden; border-radius: 8px; background: #e9edf2; }
+.flow-sky {
+  position: absolute; inset: -12%; z-index: -2;
+  background:
+    radial-gradient(38% 42% at 24% 30%, color-mix(in srgb, var(--hue) 34%, #fff), transparent 70%),
+    radial-gradient(46% 50% at 82% 78%, rgb(255 216 186 / .85), transparent 70%),
+    radial-gradient(52% 56% at 78% 18%, rgb(184 208 244 / .95), transparent 70%),
+    linear-gradient(170deg, #dde5ef, #eef0f3 55%, #e8e3ec);
+  filter: blur(28px); animation: sky 16s ease-in-out infinite alternate;
+}
+@keyframes sky { to { transform: translate(3%, -2.5%) scale(1.06); } }
+.flow-grain { position: absolute; inset: 0; z-index: -1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); opacity: .32; mix-blend-mode: overlay; pointer-events: none; }
+/* A esfera do agente, em vidro iridescente, como a da Wonderful: manchas de cor girando por dentro e o brilho parado por cima. */
+.flow-sphere, .flow-orb { position: relative; overflow: hidden; border-radius: 50%; background: #c8d5fb; }
+.flow-sphere::before, .flow-orb::before {
+  content: ""; position: absolute; inset: -10%; border-radius: 50%;
+  background:
+    radial-gradient(38% 38% at 30% 70%, #f7a9c4, transparent 70%),
+    radial-gradient(40% 40% at 74% 36%, #7fa6f0, transparent 70%),
+    radial-gradient(34% 34% at 42% 28%, #ffd2b0, transparent 70%),
+    radial-gradient(36% 36% at 68% 80%, color-mix(in srgb, var(--hue) 45%, #d7c4ff), transparent 70%),
+    #c9d3fa;
+  filter: blur(8px); animation: turn 18s linear infinite;
+}
+.flow-sphere::after, .flow-orb::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle at 32% 24%, rgb(255 255 255 / .95), rgb(255 255 255 / 0) 30%), radial-gradient(circle at 70% 85%, rgb(255 255 255 / .35), transparent 35%);
+  box-shadow: inset -14px -18px 34px rgb(60 70 140 / .3), inset 10px 10px 26px rgb(255 255 255 / .5);
+}
+@keyframes turn { to { rotate: 360deg; } }
+.flow-sphere { position: absolute; left: 8%; top: 11%; width: clamp(110px, 12vw, 170px); aspect-ratio: 1; box-shadow: 0 34px 60px -24px rgb(50 60 110 / .4); animation: float 7s ease-in-out infinite alternate; }
+@keyframes float { to { translate: 0 -12px; } }
+/* As ferramentas que o agente usa naquela área, em plaquinhas brancas que flutuam devagar. */
+.flow-chip {
+  position: absolute; z-index: 2; display: inline-flex; align-items: center; gap: 10px; padding: 5px 14px 5px 5px; border-radius: 6px;
+  background: rgb(255 255 255 / .84); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .8), 0 14px 30px -14px rgb(30 40 80 / .3);
+  font-size: .875rem; white-space: nowrap; color: #2a2a2e;
+  animation: chip-in .8s cubic-bezier(.2, .8, .2, 1) var(--d, 0s) both, bob 6s ease-in-out calc(var(--d, 0s) + .8s) infinite alternate;
+}
+.flow-chip i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 4px; background: #f0f0f3; }
+.flow-chip svg { width: 15px; height: 15px; fill: none; stroke: #6b6b70; stroke-width: 1.5; stroke-linecap: round; }
+.flow-chip[data-i="0"] { top: 7%; right: 8%; --d: .1s; }
+.flow-chip[data-i="1"] { bottom: 7%; left: 5%; --d: .28s; }
+.flow-chip[data-i="2"] { bottom: 7%; right: 8%; --d: .46s; }
+@keyframes chip-in { from { opacity: 0; filter: blur(8px); transform: translateY(14px) scale(.96); } }
+@keyframes bob { to { transform: translateY(-7px); } }
+
+/* A janela do agente: vidro branco, com as três bolinhas no canto, como as janelas da Wonderful. */
+.flow-window {
+  position: absolute; z-index: 1; right: 6%; top: 50%; translate: 0 -50%; display: flex; flex-direction: column; width: min(70%, 520px); min-height: 300px; padding: 14px 18px 12px;
+  border: 1px solid rgb(255 255 255 / .7); border-radius: 10px;
+  background: rgb(255 255 255 / .76); -webkit-backdrop-filter: blur(24px) saturate(1.3); backdrop-filter: blur(24px) saturate(1.3);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 34px 70px -26px rgb(30 40 80 / .35);
+}
+.flow-head { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; margin-bottom: 6px; border-bottom: 1px solid rgb(0 0 0 / .06); font-size: .8125rem; }
+.flow-lights { display: flex; gap: 5px; }
+.flow-lights i { width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1px #c9c9ce; }
+.flow-agent { flex: 1; min-width: 0; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--tinta); }
+.flow-agent > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flow-agent small { font-size: inherit; font-weight: 400; color: #8a8a90; }
+.flow-orb { flex: none; width: 20px; height: 20px; }
+.flow-orb::before { filter: blur(2px); }
+.flow-orb::after { box-shadow: inset -3px -4px 7px rgb(60 70 140 / .3), inset 2px 2px 5px rgb(255 255 255 / .5); }
+.flow-live { flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 4px; background: rgb(0 0 0 / .045); font-size: .75rem; white-space: nowrap; color: #6b6b70; transition: background-color .4s, color .4s; }
+.flow-live::before { content: ""; width: 6px; height: 6px; border-radius: 1px; background: #3a9b5c; }
+.flow-live[data-busy]::before { background: var(--hue); animation: pulse 1.1s ease-in-out infinite; }
+.flow-live[data-wait] { background: color-mix(in srgb, var(--hue) 12%, transparent); color: var(--tinta); }
+.flow-live[data-wait]::before { background: var(--hue); }
+@keyframes pulse { 50% { opacity: .3; transform: scale(.7); } }
+.flow-lines { display: grid; gap: 2px; padding: 0; list-style: none; }
+.flow-lines li { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 12px; row-gap: 3px; padding: 10px 10px 10px 6px; border-radius: 6px; animation: line-in .5s cubic-bezier(.2, .8, .2, 1) both; transition: background-color .5s, box-shadow .5s; }
 @keyframes line-in { from { opacity: 0; transform: translateY(8px); } }
-.flow-mark { grid-row: span 2; width: 8px; height: 8px; margin-top: 8px; border-radius: 50%; background: var(--hue); box-shadow: 0 0 0 4px color-mix(in srgb, var(--hue) 16%, transparent); }
-.flow-lines li[data-state="typing"] .flow-mark { animation: blink .7s ease-in-out infinite alternate; }
-@keyframes blink { to { opacity: .35; } }
-.flow-text { font-size: 1.0625rem; line-height: 1.45; color: #2a2a2c; }
-.flow-caret { display: inline-block; width: 1.5px; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--tinta); animation: caret .8s steps(1) infinite; }
-.flow-status { grid-column: 2; min-height: 1.2em; font-size: .8125rem; color: #9a9a9a; }
-.flow-status button { padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--tinta); cursor: pointer; text-decoration: underline; text-decoration-color: var(--hue); text-decoration-thickness: 2px; text-underline-offset: 3px; }
-.flow-lines li[data-state="waiting"] { border-radius: 0 10px 10px 0; background: linear-gradient(90deg, color-mix(in srgb, var(--hue) 10%, transparent), transparent 75%); }
-.flow-lines li[data-state="waiting"] .flow-status { color: #6b6b6b; }
-.flow-lines li[data-state="you"] .flow-status, .flow-lines li[data-state="team"] .flow-status { color: #23733f; }
+/* Marca de cada tarefa: anel girando enquanto digita, visto desenhado quando termina. */
+.flow-mark { grid-row: span 2; display: grid; place-items: center; width: 20px; height: 20px; margin-top: 1px; border-radius: 4px; background: color-mix(in srgb, var(--hue) 13%, #fff); transition: background-color .4s; }
+.flow-mark svg { width: 13px; height: 13px; fill: none; stroke: var(--hue); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 12; stroke-dashoffset: 12; transition: stroke-dashoffset .45s .1s cubic-bezier(.2, .8, .2, 1), stroke .4s; }
+.flow-lines li:not([data-state="typing"]):not([data-state="waiting"]) .flow-mark svg { stroke-dashoffset: 0; }
+.flow-lines li[data-state="typing"] .flow-mark { border-radius: 50%; background: conic-gradient(from var(--spin), transparent 20%, var(--hue)); animation: spin .9s linear infinite; -webkit-mask: radial-gradient(circle, transparent 6.5px, #000 7px); mask: radial-gradient(circle, transparent 6.5px, #000 7px); }
+.flow-lines li[data-state="waiting"] .flow-mark { background: #fff; box-shadow: inset 0 0 0 1.5px var(--hue), 0 0 0 4px color-mix(in srgb, var(--hue) 14%, transparent); animation: ring 1.6s ease-in-out infinite; }
+@keyframes ring { 50% { box-shadow: inset 0 0 0 1.5px var(--hue), 0 0 0 8px color-mix(in srgb, var(--hue) 4%, transparent); } }
+.flow-lines li[data-state="you"] .flow-mark, .flow-lines li[data-state="team"] .flow-mark { background: #e3f3e8; }
+.flow-lines li[data-state="you"] .flow-mark svg, .flow-lines li[data-state="team"] .flow-mark svg { stroke: #2f8a4f; }
+.flow-text { font-size: .97rem; line-height: 1.42; color: #242427; }
+.flow-caret { display: inline-block; width: 1.5px; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--hue); animation: caret .8s steps(1) infinite; }
+.flow-status { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 1.2em; font-size: .75rem; color: #9a9aa0; }
+.flow-lines li[data-state="waiting"] { background: rgb(255 255 255 / .9); box-shadow: 0 10px 26px -14px color-mix(in srgb, var(--hue) 55%, transparent), 0 0 0 1px color-mix(in srgb, var(--hue) 20%, transparent); }
+.flow-lines li[data-state="waiting"] .flow-status { color: #5d5d62; }
+.flow-status button { padding: 5px 12px; border: 0; border-radius: 4px; background: var(--tinta); font: inherit; font-weight: 500; color: var(--branco); cursor: pointer; transition: background-color .3s, transform .3s cubic-bezier(.2, .8, .2, 1); }
+.flow-status button:hover { background: #2c2c30; transform: translateY(-1px); }
+.flow-status button:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+.flow-lines li[data-state="you"] .flow-status, .flow-lines li[data-state="team"] .flow-status { color: #2f8a4f; }
 
 /* Abas de setores: barra de tempo na aba ativa e a foto aproximando devagar */
 .tabs button { position: relative; }
@@ -359,7 +438,7 @@ p { text-wrap: pretty; }
 .light-card h3, .glass-card h3 { font-size: clamp(1.75rem, 2.4vw, 2.25rem); font-weight: 300; letter-spacing: -0.045em; }
 .glass-card { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; min-height: 240px; background: rgb(70 70 74 / .5); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); transition: background-color .3s; }
 .glass-card:hover { background: rgb(90 90 94 / .55); }
-.arrow { width: 40px; height: 40px; flex: none; border-radius: 50%; }
+.arrow { width: 40px; height: 40px; flex: none; border-radius: 4px; }
 
 /* Formulário (dentro do card claro) */
 .contact { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; margin-top: 24px; }
@@ -390,6 +469,26 @@ p { text-wrap: pretty; }
   .bar-line { display: none; }
 }
 @media (max-width: 860px), (max-aspect-ratio: 1/1) {
+  .flow-intro { display: block; }
+  .flow-intro p { margin-top: 14px; }
+  .flow { height: calc(var(--n) * 60svh + 100svh); }
+  .flow-stage { align-items: flex-start; padding-top: 0; }
+  .flow-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-top: calc(var(--bar-top) + var(--bar-h) + 8px); }
+  .flow-list { display: flex; gap: 20px; overflow-x: auto; white-space: nowrap; border: 0; scrollbar-width: none; }
+  .flow-list::-webkit-scrollbar { display: none; }
+  .flow-list li { flex: none; border: 0; }
+  .flow-rule { top: auto; bottom: 0; }
+  .flow-name { padding: 6px 0 8px; font-size: 1.15rem; }
+  .flow-desc { display: none; }
+  .flow-lead-m { display: block; min-height: 4.4em; font-size: .9375rem; line-height: 1.45; color: #6b6b70; animation: focus-in .6s both; }
+  .flow-scene { height: auto; padding: 78px 10px 10px; }
+  .flow-sphere { left: 6%; top: 18px; width: 74px; }
+  .flow-chip { font-size: .75rem; }
+  .flow-chip[data-i="0"] { top: 22px; right: 10px; }
+  .flow-chip[data-i="1"], .flow-chip[data-i="2"] { display: none; }
+  .flow-window { position: relative; right: auto; top: auto; translate: none; width: 100%; min-height: 0; padding: 12px 12px 8px; }
+  .flow-agent small, .flow-lights { display: none; }
+  .flow-text { font-size: .9rem; }
   :root { --bar-h: 60px; }
   body { font-size: 16px; }
   .bar-cta { display: none; }
@@ -399,15 +498,6 @@ p { text-wrap: pretty; }
   .hero.over .areas { display: none; }
   .card { flex-basis: 76vw; }
   .modules ul { grid-template-columns: minmax(0, 1fr); }
-  .flow { height: calc(var(--n) * 62svh + 100svh); }
-  .flow-stage { align-items: flex-start; }
-  .flow-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-top: calc(var(--bar-top) + var(--bar-h) + 14px); }
-  .flow-left { padding-left: 0; }
-  .flow-list { display: flex; gap: 18px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
-  .flow-list::-webkit-scrollbar { display: none; }
-  .flow-list li { font-size: 1.25rem; }
-  .flow-list li[data-now] { transform: none; }
-  .flow-bar { display: none; }
   .duo { grid-template-columns: minmax(0, 1fr); }
   .sector { aspect-ratio: 3 / 4; min-height: 0; }
   .team-row, .team-cards { grid-template-columns: minmax(0, 1fr); }
@@ -426,5 +516,5 @@ p { text-wrap: pretty; }
   .hero-row > *, .areas, .rotator span, .sector-copy { animation: none; }
   .tagline { animation: none; }
   [data-reveal], .js h2[data-split] .wd { transition: none; }
-  .silk .top, .sector img[data-on], .tab-time, .flow-lines li, .flow-lead { animation: none; }
+  .silk .top, .sector img[data-on], .tab-time, .flow-lines li, .flow-lead-m, .flow-sky, .flow-sphere, .flow-sphere::before, .flow-orb::before, .flow-chip, .flow-mark, .flow-live::before { animation: none !important; }
 }

@@ -108,58 +108,58 @@ export const agentTasks = [
 ]
 
 export type ServiceTask = { text: string; approval?: string };
-export type Service = { name: string; lead: string; tasks: ServiceTask[] };
+export type Service = { name: string; lead: string; tools: string[]; tasks: ServiceTask[] };
 
 /**
  * O que os agentes fazem, área por área. Exemplos de tarefas, sem números, clientes ou resultados.
  * Em cada área, uma tarefa para e espera uma pessoa aprovar.
  */
 export const services: Service[] = [
-  { name: "Financeiro e fiscal", lead: "Do pedido entregue à nota emitida, sem digitar duas vezes.", tasks: [
+  { name: "Financeiro e fiscal", lead: "Notas, cobranças e conciliação sem ninguém digitar duas vezes, do pedido entregue ao dinheiro no caixa.", tools: ["ERP", "Extrato bancário", "Emissor de notas"], tasks: [
     { text: "Nota fiscal emitida a partir do pedido entregue." },
     { text: "Recebimentos do dia conciliados com o extrato." },
     { text: "Clientes com boleto vencido avisados." },
     { text: "Pagamento ao fornecedor pronto.", approval: "Aguarda o financeiro" },
   ] },
-  { name: "Documentação e auditoria", lead: "Cada documento lido, arquivado e lembrado antes de vencer.", tasks: [
+  { name: "Documentação e auditoria", lead: "Cada documento lido, arquivado e lembrado antes de vencer. Quando a auditoria chega, o dossiê já está pronto.", tools: ["Contratos", "Certidões", "Trilha de aprovações"], tasks: [
     { text: "Contrato novo lido e arquivado com os prazos marcados." },
     { text: "Certidão perto do vencimento: renovação pedida." },
     { text: "Registro de quem aprovou o quê, em cada etapa." },
     { text: "Dossiê de auditoria montado com notas, contratos e aprovações.", approval: "Aguarda o responsável pela auditoria" },
   ] },
-  { name: "Compras", lead: "Da necessidade ao pedido, com as opções lado a lado.", tasks: [
+  { name: "Compras", lead: "Da necessidade ao pedido, com as opções lado a lado. A decisão continua com quem compra.", tools: ["Fornecedores", "E-mail", "Pedidos de compra"], tasks: [
     { text: "Pedido de cotação enviado aos fornecedores." },
     { text: "Propostas comparadas por preço e prazo." },
     { text: "Pedido de compra montado com a melhor opção.", approval: "Aguarda suprimentos" },
   ] },
-  { name: "Estoque", lead: "O que entra, o que sai e o que está acabando.", tasks: [
+  { name: "Estoque", lead: "O que entra, o que sai e o que está acabando, sempre em dia. A reposição é sugerida antes de faltar.", tools: ["Inventário", "Planilhas", "ERP"], tasks: [
     { text: "Entradas e saídas do dia registradas." },
     { text: "Item abaixo do mínimo: reposição sugerida." },
     { text: "Calibração de ferramenta agendada antes de vencer." },
     { text: "Inventário do mês com divergências apontadas.", approval: "Aguarda o almoxarifado conferir" },
   ] },
-  { name: "Operação", lead: "Equipe, recursos e prazos no mesmo lugar.", tasks: [
+  { name: "Operação", lead: "Equipe, recursos e prazos no mesmo lugar. Quando algo atrasa, a agenda se ajusta e todos ficam sabendo.", tools: ["Agenda", "Relatórios de campo", "WhatsApp"], tasks: [
     { text: "Escala da semana proposta com equipe e recursos." },
     { text: "Relatórios de campo lidos e consolidados." },
     { text: "Agenda ajustada depois de um atraso.", approval: "Aguarda a coordenação" },
   ] },
-  { name: "Comercial", lead: "Nenhum pedido de orçamento esperando resposta.", tasks: [
+  { name: "Comercial", lead: "Nenhum pedido de orçamento esperando resposta. O agente responde, qualifica e monta a proposta.", tools: ["WhatsApp", "CRM", "Tabela de preços"], tasks: [
     { text: "Pedido de orçamento respondido pelo WhatsApp." },
     { text: "Cliente qualificado e reunião agendada." },
     { text: "Proposta montada com os valores do contrato.", approval: "Aguarda o comercial aprovar o preço" },
   ] },
-  { name: "Marketing", lead: "O que acontece na operação vira conteúdo e contato.", tasks: [
+  { name: "Marketing", lead: "O que acontece na operação vira conteúdo e contato. Os rascunhos chegam prontos para a equipe revisar.", tools: ["Redes sociais", "Site", "Contatos"], tasks: [
     { text: "Posts da semana rascunhados a partir das novidades." },
     { text: "Contatos do site organizados por interesse." },
     { text: "Relatório das campanhas da semana montado." },
     { text: "Campanha pronta para publicar.", approval: "Aguarda o marketing" },
   ] },
-  { name: "Sistemas e integrações", lead: "ERP, notas, e‑mail, WhatsApp e planilhas falando entre si.", tasks: [
+  { name: "Sistemas e integrações", lead: "ERP, notas, e‑mail, WhatsApp e planilhas falando entre si. Se algo para de sincronizar, alguém é avisado na hora.", tools: ["ERP", "Chamados", "API"], tasks: [
     { text: "ERP, emissor de notas e planilhas sincronizados." },
     { text: "Falha de sincronização detectada e equipe avisada." },
     { text: "Novo agente ligado ao sistema de chamados.", approval: "Aguarda o responsável de TI" },
   ] },
-  { name: "Gestão", lead: "Os números de todas as áreas numa visão só.", tasks: [
+  { name: "Gestão", lead: "Os números de todas as áreas numa visão só, com as pendências de cada responsável.", tools: ["Painel", "Relatórios", "Calendário"], tasks: [
     { text: "Painel semanal atualizado com todas as áreas." },
     { text: "Pendências da semana listadas por responsável." },
     { text: "Resumo pronto para a reunião de diretoria.", approval: "Aguarda a diretoria" },
