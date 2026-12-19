@@ -45,40 +45,60 @@ p { text-wrap: pretty; }
 
 /* Botões */
 /*
- * Botões, como a referência: pílula clara, levemente embaçada, texto firme e contorno de arco-íris
- * de 2 px correndo da esquerda para a direita. No hover as cores correm pela borda, um brilho de
- * arco-íris aparece por baixo e o botão é puxado de leve pelo cursor (--mx, --my, ver Cursor.tsx).
+ * Botões: pílula clara com contorno fino de arco-íris e, à direita, um círculo com a seta.
+ * No hover: um brilho iridescente segue o cursor dentro do botão (--px, --py), o círculo se enche de
+ * arco-íris e a seta desliza; o botão é puxado de leve pelo cursor (--mx, --my). Ver Cursor.tsx.
  */
+@property --glow { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 .pill, .chip-btn, .arrow {
   --fill: rgb(252 252 253 / .985);
   --ink: var(--tinta);
-  --rainbow: linear-gradient(90deg, #e5483f, #f08a32, #f4c040, #4fb25c, #3a86d8, #7b6fe0, #e5483f, #f08a32, #f4c040, #4fb25c, #3a86d8, #7b6fe0);
+  --dot: var(--tinta);
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h10M9 4l4 4-4 4'/%3E%3C/svg%3E");
+  --arrow-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h10M9 4l4 4-4 4'/%3E%3C/svg%3E");
+  --rainbow: linear-gradient(90deg, #e5483f, #f08a32, #f4c040, #4fb25c, #3a86d8, #7b6fe0);
   position: relative; isolation: isolate;
-  display: inline-flex; align-items: center; justify-content: center;
-  border: 2px solid transparent; border-radius: 999px;
-  background: linear-gradient(var(--fill), var(--fill)) padding-box, var(--rainbow) 0 0 / 200% 100% border-box;
-  -webkit-backdrop-filter: blur(14px) saturate(1.1); backdrop-filter: blur(14px) saturate(1.1);
+  display: inline-flex; align-items: center; justify-content: space-between; gap: 14px;
+  border: 1.5px solid transparent; border-radius: 999px;
+  background:
+    radial-gradient(140px circle at var(--px, 50%) var(--py, 50%), rgb(255 214 170 / calc(var(--glow) * .55)), rgb(170 210 255 / calc(var(--glow) * .45)) 45%, rgb(200 170 255 / calc(var(--glow) * .25)) 65%, transparent 80%) padding-box,
+    linear-gradient(var(--fill), var(--fill)) padding-box,
+    var(--rainbow) border-box;
   color: var(--ink); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; white-space: nowrap; cursor: pointer;
   transform: translate3d(var(--mx, 0px), var(--my, 0px), 0);
-  transition: transform .5s cubic-bezier(.2, .8, .2, 1), background-position 1.2s cubic-bezier(.2, .8, .2, 1), box-shadow .5s;
+  box-shadow: 0 10px 30px rgb(0 0 0 / .1);
+  transition: transform .5s cubic-bezier(.2, .8, .2, 1), --glow .5s, box-shadow .5s;
 }
-/* O brilho de arco-íris que aparece por baixo no hover. */
+/* O círculo com a seta, desenhado no próprio botão e posto depois do texto. */
+.pill::before, .chip-btn::before {
+  content: ""; order: 2; flex: none; width: var(--dot-size, 36px); height: var(--dot-size, 36px); border-radius: 50%;
+  background: var(--arrow) center / 15px no-repeat, var(--dot);
+  transition: transform .6s cubic-bezier(.2, .8, .2, 1), background .4s;
+}
+/* O brilho de arco-íris por baixo do botão. */
 .pill::after, .chip-btn::after, .arrow::after {
-  content: ""; position: absolute; inset: 4px 10%; z-index: -1; border-radius: inherit;
-  background: var(--rainbow); background-size: 200% 100%;
-  filter: blur(14px); opacity: 0; transform: translateY(6px);
+  content: ""; position: absolute; inset: 6px 12%; z-index: -1; border-radius: inherit;
+  background: var(--rainbow); filter: blur(16px); opacity: 0; transform: translateY(6px);
   transition: opacity .5s, transform .5s cubic-bezier(.2, .8, .2, 1);
 }
-.pill:hover, .chip-btn:hover, .arrow:hover, a:hover > .arrow { background-position: 0 0, 100% 0; }
-.pill:hover::after, .chip-btn:hover::after, .arrow:hover::after, a:hover > .arrow::after { opacity: .55; transform: translateY(8px); }
+.pill:hover, .chip-btn:hover, .arrow:hover, a:hover > .arrow { --glow: 1; box-shadow: 0 14px 36px rgb(0 0 0 / .16); }
+.pill:hover::after, .chip-btn:hover::after, .arrow:hover::after, a:hover > .arrow::after { opacity: .45; transform: translateY(10px); }
+/* No hover, o círculo se enche de arco-íris girando e a seta desliza. */
+.pill:hover::before, .chip-btn:hover::before {
+  background: var(--arrow-hover) center / 15px no-repeat, conic-gradient(from var(--spin), #e5483f, #f08a32, #f4c040, #4fb25c, #3a86d8, #7b6fe0, #e5483f);
+  transform: translateX(3px) rotate(-8deg);
+  animation: spin 2.4s linear infinite;
+}
+@keyframes spin { to { --spin: 360deg; } }
 .pill:active, .chip-btn:active, .arrow:active { transform: translate3d(var(--mx, 0px), var(--my, 0px), 0) scale(.97); transition-duration: .15s; }
 .pill:focus-visible, .chip-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 999px; }
-/* O texto anda um pouco mais que o botão: dá a sensação de profundidade no efeito magnético. */
-.pill > span, .chip-btn > span { display: inline-block; transform: translate3d(calc(var(--mx, 0px) * .35), calc(var(--my, 0px) * .35), 0); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
-.pill { min-height: 48px; padding: 10px 24px; font-size: 1rem; }
-.pill.ghost { --fill: rgb(20 21 25 / .94); --ink: var(--branco); }
-.pill.small { min-height: 42px; padding: 8px 20px; font-size: .9375rem; }
-.chip-btn { min-height: 38px; padding: 7px 18px; font-size: .875rem; }
+.pill { min-height: 52px; padding: 7px 7px 7px 24px; font-size: 1rem; }
+.pill.ghost { --fill: rgb(20 21 25 / .9); --ink: var(--branco); --dot: var(--branco); --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23171719' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h10M9 4l4 4-4 4'/%3E%3C/svg%3E"); }
+.pill.small { --dot-size: 30px; min-height: 44px; padding: 6px 6px 6px 20px; font-size: .9375rem; }
+.chip-btn { --dot-size: 28px; min-height: 40px; padding: 5px 5px 5px 18px; font-size: .875rem; }
+.arrow { justify-content: center; }
+@media (prefers-reduced-motion: reduce) { .pill:hover::before, .chip-btn:hover::before { animation: none; } }
 .lockup { display: inline-flex; align-items: center; gap: 10px; font-size: 1.3125rem; line-height: 1; white-space: nowrap; }
 .lockup b { font-weight: 650; }
 .lockup img { width: 32px; height: 32px; }
@@ -146,22 +166,17 @@ p { text-wrap: pretty; }
 .cursor.down .inner { transition: transform .2s cubic-bezier(.4, 0, .1, 1); }
 @media (hover: none) { .cursor { display: none; } }
 
-/* Abertura: vídeo quadro a quadro, preso à tela; no fim, os pontos assentam na grade */
-.opening { position: relative; z-index: 2; height: 520lvh; outline: none; overflow: clip; background: var(--preto); }
-.opening-view { position: sticky; top: 0; height: 100svh; overflow: clip; background: var(--preto); }
-.opening-view picture, .opening-view img, .opening-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.opening-view img { object-fit: cover; }
-.opening-view canvas { opacity: 0; }
-.opening-view canvas[data-ready], .opening-view canvas.grid, .opening-view canvas.motes { opacity: 1; }
+/* Abertura: vídeo em loop com os perfis de cliente, como na Wonderful */
+.opening { position: sticky; top: 0; z-index: 0; height: 100svh; min-height: 560px; outline: none; overflow: clip; background: var(--preto); }
+.opening-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); will-change: transform; }
+/* Sombra para o texto ler sobre qualquer cena: mais escura à esquerda e embaixo, onde o vídeo encontra a aba preta. */
+.opening-shade { position: absolute; inset: 0; pointer-events: none; background:
+  linear-gradient(90deg, rgb(0 0 0 / .55), rgb(0 0 0 / .12) 55%, transparent),
+  linear-gradient(rgb(0 0 0 / .45), transparent 28%, transparent 66%, rgb(0 0 0 / .62)); }
 .opening-copy { position: absolute; inset: 0; }
-/* Com o vídeo já no canvas, a imagem estática sai de baixo dele, para o preto do fim aparecer. */
-.opening-view:has(canvas[data-ready]) picture { visibility: hidden; }
-/* A aba do Terminal: o preto termina numa borda larga, de ombros curvos, que desce sobre o branco */
-.tab { position: absolute; z-index: 2; top: -1px; left: 0; display: block; width: 100%; height: 33px; fill: var(--preto); pointer-events: none; }
 
 .hero { display: flex; flex-direction: column; }
 .hero.over { position: absolute; inset: 0; justify-content: flex-start; padding-top: calc(var(--bar-top) + var(--bar-h) + clamp(16px, 5vh, 64px)); }
-.hero.over::before { content: ""; position: absolute; inset: 0 0 50%; z-index: -1; background: linear-gradient(rgb(0 0 0 / .72), transparent); }
 .hero-row { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 32px 48px; align-items: start; }
 .hero h1 { max-width: 13ch; }
 .hero-side { max-width: 29rem; }
@@ -176,7 +191,9 @@ p { text-wrap: pretty; }
 @keyframes focus { from { opacity: 0; filter: blur(14px); } }
 
 /* Parte branca, na organização da Wonderful */
-.white { position: relative; z-index: 1; background: var(--branco); color: var(--tinta); }
+/* A parte branca sobe por cima da abertura como uma folha: cantos arredondados, sombra e um fio de arco-íris no alto. */
+.white { position: relative; z-index: 1; border-radius: clamp(24px, 3vw, 44px) clamp(24px, 3vw, 44px) 0 0; background: var(--branco); color: var(--tinta); box-shadow: 0 -30px 90px rgb(0 0 0 / .45); }
+.white::before { content: ""; position: absolute; top: 0; left: clamp(24px, 3vw, 44px); right: clamp(24px, 3vw, 44px); height: 1.5px; background: linear-gradient(90deg, #e5483f, #f08a32, #f4c040, #4fb25c, #3a86d8, #7b6fe0); -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); opacity: .9; }
 .white h2 { font-size: clamp(2rem, 3.1vw, 3rem); line-height: 1.2; letter-spacing: -0.05em; color: var(--grafite-claro); }
 .w-sec { padding-block: clamp(90px, 12vw, 180px); }
 .center { text-align: center; }
@@ -313,7 +330,6 @@ p { text-wrap: pretty; }
   .hero-row { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   h1 { font-size: clamp(2.5rem, 11vw, 5rem); }
   .hero.over .areas { display: none; }
-  .tab { height: 19px; }
   .card { flex-basis: 76vw; }
   /* No celular ficam só as etiquetas das pontas, longe do texto. */
   .tagline:nth-of-type(n + 3) { display: none; }

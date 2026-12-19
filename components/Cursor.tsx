@@ -33,6 +33,8 @@ export function Cursor() {
       if (magnet && magnet !== b) {
         magnet.style.removeProperty("--mx");
         magnet.style.removeProperty("--my");
+        magnet.style.removeProperty("--px");
+        magnet.style.removeProperty("--py");
       }
       magnet = b;
       if (!b || calm) return;
@@ -41,6 +43,9 @@ export function Cursor() {
       const dy = (y - (r.top + r.height / 2)) / (r.height / 2);
       b.style.setProperty("--mx", `${(Math.max(-1, Math.min(1, dx)) * 8).toFixed(1)}px`);
       b.style.setProperty("--my", `${(Math.max(-1, Math.min(1, dy)) * 5).toFixed(1)}px`);
+      // Onde o cursor está dentro do botão: o brilho iridescente segue esse ponto.
+      b.style.setProperty("--px", `${(((x - r.left) / r.width) * 100).toFixed(1)}%`);
+      b.style.setProperty("--py", `${(((y - r.top) / r.height) * 100).toFixed(1)}%`);
     };
 
     const move = (e: MouseEvent) => {

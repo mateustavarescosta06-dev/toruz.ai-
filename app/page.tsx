@@ -55,10 +55,6 @@ export default function Home() {
         </Opening>
 
         <div className="white">
-          {/* A aba do Terminal: o preto termina numa borda larga, de ombros curvos, que desce sobre o branco. */}
-          <svg className="tab" viewBox="0 0 1000 32" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0 0H110C140 0 150 32 185 32H815C850 32 860 0 890 0H1000V0H0Z" />
-          </svg>
 
           <section className="w-sec thesis" aria-label="O que a Toruz resolve">
             <p className="w-wrap" data-words>
