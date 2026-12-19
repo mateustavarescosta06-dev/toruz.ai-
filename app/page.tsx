@@ -1,3 +1,5 @@
+import { AgentFeed } from "@/components/AgentFeed";
+import { AgentTags } from "@/components/AgentTags";
 import { Carousel } from "@/components/Carousel";
 import { Cursor } from "@/components/Cursor";
 import { ContactForm } from "@/components/ContactForm";
@@ -8,7 +10,7 @@ import { Reveal } from "@/components/Reveal";
 import { Rotator } from "@/components/Rotator";
 import { Sectors } from "@/components/Sectors";
 import { SmoothScroll } from "@/components/SmoothScroll";
-import { areas, heroWords, modules, nav, sectors, whatsapp } from "@/lib/content";
+import { areas, cases, heroWords, modules, nav, sectors, whatsapp } from "@/lib/content";
 
 /** A frase grande: palavras-chave ficam pretas, o resto cinza, e todas começam apagadas. */
 const thesis: [string, boolean][] = [
@@ -16,11 +18,6 @@ const thesis: [string, boolean][] = [
   ["Difícil", true], ["é", true], ["colocá-lo", true], ["para", true], ["trabalhar", true],
   ["dentro", false], ["da", false], ["sua", false], ["operação,", false],
   ["com", true], ["segurança,", true], ["todos", true], ["os", true], ["dias.", true],
-];
-
-/** Onde as etiquetas dos módulos flutuam na faixa de seda, em % da largura e da altura. */
-const spots = [
-  [14, 22], [70, 16], [84, 44], [8, 58], [76, 74], [22, 84], [52, 84],
 ];
 
 export default function Home() {
@@ -66,17 +63,15 @@ export default function Home() {
 
           <section className="w-sec problems" aria-labelledby="problemas">
             <Carousel title={<h2 id="problemas" data-reveal>Os problemas que mais pesam na operação.</h2>}>
-              {sectors.map((s) => (
-                <li key={s.id} className="card">
-                  <img src={`/fotos/${s.photo}-v.webp`} alt="" loading="lazy" />
-                  <span className="card-name">{s.name}</span>
-                  <p>{s.card}</p>
+              {cases.map((c) => (
+                <li key={c.name} className="card">
+                  <img src={`/fotos/${c.photo}-v.webp`} alt="" loading="lazy" draggable={false} />
+                  <span className="card-name">{c.name}</span>
+                  <p>{c.text}</p>
                 </li>
               ))}
             </Carousel>
           </section>
-
-
 
           <section id="plataforma" className="platform" data-dark aria-labelledby="plataforma-titulo">
             <div className="silk" aria-hidden="true">
@@ -84,12 +79,8 @@ export default function Home() {
               <img src="/fotos/seda.webp" alt="" loading="lazy" className="top" />
             </div>
             <div className="dots" aria-hidden="true" />
+            <AgentTags />
             <div className="band">
-              {modules.map((m, k) => (
-                <span key={m.name} className="tagline" style={{ left: `${spots[k][0]}%`, top: `${spots[k][1]}%`, animationDelay: `${-k * 1.7}s` }} aria-hidden="true">
-                  <i />{m.name}
-                </span>
-              ))}
               <div className="band-copy" data-reveal>
                 <p className="band-brand"><b>Toruz</b> AI</p>
                 <h2 id="plataforma-titulo">Uma camada de agentes para a empresa inteira.</h2>
@@ -122,6 +113,18 @@ export default function Home() {
                   <a className="chip-btn" href="#equipe">Como trabalhamos</a>
                 </div>
               </article>
+            </div>
+          </section>
+
+          <section className="w-sec feed-sec" aria-labelledby="feed-titulo">
+            <div className="w-wrap feed-grid">
+              <div className="feed-copy" data-reveal>
+                <p className="kicker">Agentes em ação</p>
+                <h2 id="feed-titulo">Cada passo registrado. Cada decisão com dono.</h2>
+                <p>Os agentes fazem o trabalho repetitivo e param onde uma pessoa precisa decidir. Tudo fica no registro, do pedido à nota.</p>
+                <p className="fine">Exemplo ilustrativo. Experimente aprovar.</p>
+              </div>
+              <AgentFeed />
             </div>
           </section>
 

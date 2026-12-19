@@ -74,3 +74,31 @@ export const phases = [
 ];
 
 
+
+export type Case = { name: string; text: string; photo: string };
+
+/** Cards do carrossel: perfis de cliente, com as mesmas cenas do vídeo da abertura. Capacidades, não casos reais. */
+export const cases: Case[] = [
+  { name: "Aviação executiva", text: "Agentes que cotam, preparam e faturam cada voo.", photo: "aviacao" },
+  { name: "Logística", text: "Agentes que acompanham cada entrega, do pedido à nota.", photo: "logistica" },
+  { name: "Distribuição", text: "Agentes que ligam pedido, estoque e nota.", photo: "distribuicao" },
+  { name: "Terminais de combustível", text: "Agentes que conferem os tanques e programam os carregamentos.", photo: "tanques" },
+  { name: "Manutenção", text: "Agentes que acompanham ordens de serviço e inspeções.", photo: "industria" },
+  { name: "Metalurgia", text: "Agentes que transformam pedidos em ordens de produção.", photo: "metalurgia" },
+  { name: "Brokers", text: "Agentes que comparam cotações e montam a proposta.", photo: "combustivel" },
+  { name: "Centros de distribuição", text: "Agentes que agendam docas e conferem cada carga.", photo: "doca" },
+];
+
+/** O que as etiquetas da faixa do produto digitam: tarefas curtas de agentes, tiradas dos módulos. */
+export const agentTasks = [
+  "Cotação de voo enviada",
+  "Nota fiscal emitida",
+  "Recebimento conciliado",
+  "Pedido de compra montado",
+  "Estoque abaixo do mínimo",
+  "Calibração vencendo em 7 dias",
+  "Dossiê de auditoria pronto",
+  "Escala da equipe proposta",
+  "Orçamento respondido",
+  "Painel semanal atualizado",
+];

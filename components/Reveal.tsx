@@ -13,6 +13,17 @@ export function Reveal() {
     document.documentElement.classList.add("js");
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const items = [...document.querySelectorAll<HTMLElement>("[data-reveal]")];
+    // Títulos entram palavra por palavra, desfocados e ganhando foco, como na Wonderful.
+    for (const el of items) {
+      const heads = el.tagName === "H2" ? [el] : [...el.querySelectorAll<HTMLElement>("h2")];
+      for (const h of heads) {
+        if ("split" in h.dataset) continue;
+        h.dataset.split = "";
+        const words = (h.textContent ?? "").trim().split(/\s+/);
+        h.setAttribute("aria-label", words.join(" "));
+        h.innerHTML = words.map((w, k) => `<span class="wd" aria-hidden="true" style="--d:${(k * 0.055).toFixed(3)}s">${w.replace(/</g, "&lt;")}</span>`).join(" ");
+      }
+    }
     const words = [...document.querySelectorAll<HTMLElement>("[data-words]")].map((el) => ({ el, spans: [...el.querySelectorAll<HTMLElement>("span")] }));
 
     if (calm) {
