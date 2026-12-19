@@ -9,16 +9,16 @@ export const nav = [
 ];
 
 /** O final do título da abertura, que troca sozinho. */
-export const heroWords = ["o financeiro", "a auditoria", "as compras", "o marketing", "os sistemas", "a operação inteira"];
+export const heroWords = ["a logística", "o estoque", "as compras", "a auditoria", "o financeiro", "a operação inteira"];
 
 export type Sector = { id: string; name: string; card: string; motto: string; photo: string; cycle?: string };
 
 /** Setores: cards do carrossel e abas. Frases são capacidades, não casos de clientes. */
 export const sectors: Sector[] = [
-  { id: "aviacao", name: "Aviação executiva", card: "Agentes que cotam, preparam e faturam cada voo.", motto: "Segurança, prazo e rastreabilidade", photo: "aviacao", cycle: "voo" },
   { id: "distribuicao", name: "Distribuição", card: "Agentes que ligam pedido, estoque e nota.", motto: "Pedido, estoque e margem", photo: "distribuicao" },
   { id: "brokers", name: "Brokers", card: "Agentes que comparam cotações e montam a proposta.", motto: "Cotação, velocidade e confiança", photo: "combustivel" },
   { id: "industria", name: "Indústria", card: "Agentes que acompanham ordens de serviço e manutenção.", motto: "Ordem, custo e manutenção", photo: "industria", cycle: "servico" },
+  { id: "aviacao", name: "Aviação executiva", card: "Agentes que cotam, preparam e faturam cada voo.", motto: "Segurança, prazo e rastreabilidade", photo: "aviacao", cycle: "voo" },
 ];
 
 export const areas = ["Financeiro", "Auditoria", "Compras", "Estoque", "Operação", "Comercial", "Marketing", "Sistemas", "Gestão"];
@@ -81,13 +81,13 @@ export type Case = { name: string; text: string; photo: string };
 
 /** Cards do carrossel: perfis de cliente, com as mesmas cenas do vídeo da abertura. Capacidades, não casos reais. */
 export const cases: Case[] = [
-  { name: "Aviação executiva", text: "Agentes que cotam, preparam e faturam cada voo.", photo: "aviacao" },
   { name: "Logística", text: "Agentes que acompanham cada entrega, do pedido à nota.", photo: "logistica" },
   { name: "Distribuição", text: "Agentes que ligam pedido, estoque e nota.", photo: "distribuicao" },
   { name: "Terminais de combustível", text: "Agentes que conferem os tanques e programam os carregamentos.", photo: "tanques" },
   { name: "Manutenção", text: "Agentes que acompanham ordens de serviço e inspeções.", photo: "industria" },
   { name: "Metalurgia", text: "Agentes que transformam pedidos em ordens de produção.", photo: "metalurgia" },
   { name: "Brokers", text: "Agentes que comparam cotações e montam a proposta.", photo: "combustivel" },
+  { name: "Aviação executiva", text: "Agentes que cotam, preparam e faturam cada voo.", photo: "aviacao" },
   { name: "Centros de distribuição", text: "Agentes que agendam docas e conferem cada carga.", photo: "doca" },
 ];
 

@@ -1,10 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Nunito_Sans } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 
-// Alternativa gratuita prevista no brand book, até a licença da Avenir Next LT Pro.
-const sans = Nunito_Sans({ subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz"], variable: "--font-sans", display: "swap" });
+// Geist: sem serifa reta e precisa, como nas referências (Wonderful, Mont-Fort). O brand book pede Avenir Next LT Pro;
+// a alternativa gratuita prevista nele era a Nunito Sans, trocada por uma letra menos arredondada.
+const sans = Geist({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+// Geist Mono nas etiquetas, números e status dos agentes, como as etiquetas da grade da Wonderful.
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
 const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 const title = "Toruz AI | IA aplicada para operações físicas";
@@ -23,7 +26,7 @@ export const viewport: Viewport = { themeColor: "#000000", colorScheme: "dark" }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={sans.variable}>
+    <html lang="pt-BR" className={`${sans.variable} ${mono.variable}`}>
       <body>{children}</body>
     </html>
   );

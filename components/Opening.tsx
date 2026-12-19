@@ -3,8 +3,8 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 /** O vídeo da abertura, em /public/abertura/loop: 1920×1080 no desktop e um recorte vertical de 608×1080 no celular. */
-const SRC = { wide: "/abertura/loop/abertura-1920.mp4", tall: "/abertura/loop/abertura-608.mp4" };
-const POSTER = { wide: "/abertura/loop/poster-1920.webp", tall: "/abertura/loop/poster-608.webp" };
+const SRC = { wide: "/abertura/loop/abertura-v2-1920.mp4", tall: "/abertura/loop/abertura-v2-608.mp4" };
+const POSTER = { wide: "/abertura/loop/poster-v2-1920.webp", tall: "/abertura/loop/poster-v2-608.webp" };
 
 /**
  * A abertura, como a da Wonderful: um vídeo em loop, tocando sozinho, com a operação real de cada

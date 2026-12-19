@@ -10,7 +10,15 @@ import { Reveal } from "@/components/Reveal";
 import { Rotator } from "@/components/Rotator";
 import { Sectors } from "@/components/Sectors";
 import { SmoothScroll } from "@/components/SmoothScroll";
-import { areas, cases, heroWords, modules, nav, sectors, whatsapp } from "@/lib/content";
+import { areas, cases, heroWords, modules, nav, phases, sectors, whatsapp } from "@/lib/content";
+
+/** Como cada agente fica sob controle: o que a plataforma já promete, dito em quatro linhas. */
+const controls: [string, string][] = [
+  ["Cada agente tem um dono", "Uma pessoa da sua equipe responde por ele e acompanha o que ele faz."],
+  ["Tudo fica registrado", "Cada ação do agente fica no histórico: o que fez, quando e quem aprovou."],
+  ["Aprovação onde importa", "Pagamentos, preços e publicações esperam uma pessoa da equipe aprovar."],
+  ["Um módulo por vez", "Cada módulo entra em produção ligado aos sistemas que você já usa."],
+];
 
 /** A frase grande: palavras-chave ficam pretas, o resto cinza, e todas começam apagadas. */
 const thesis: [string, boolean][] = [
@@ -98,23 +106,32 @@ export default function Home() {
               </div>
             </div>
 
-            <div id="como" className="duo w-wrap">
-              <article className="dark-card" data-reveal>
-                <img src="/fotos/industria.webp" alt="" loading="lazy" />
-                <div>
-                  <h3>Diagnóstico antes de construir.</h3>
-                  <p>Entrevistamos cada área e colocamos as oportunidades em ordem, por horas e reais.</p>
-                  <a className="chip-btn" href="#diagnostico">Agendar diagnóstico</a>
-                </div>
-              </article>
-              <article className="dark-card" data-reveal>
-                <img src="/fotos/combustivel.webp" alt="" loading="lazy" />
-                <div>
-                  <h3>Operação contínua, não projeto.</h3>
-                  <p>Um módulo por vez em produção. Depois: monitoramento, correções, novos agentes e um relatório mensal.</p>
-                  <a className="chip-btn" href="#equipe">Como trabalhamos</a>
-                </div>
-              </article>
+          </section>
+
+          <section id="como" className="w-sec how" aria-labelledby="como-titulo">
+            <div className="w-wrap">
+              <div className="how-head" data-reveal>
+                <h2 id="como-titulo">Como trabalhamos.</h2>
+                <p>Começamos pelo diagnóstico, colocamos um módulo por vez em produção e seguimos operando com você.</p>
+              </div>
+              <ol className="how-phases">
+                {phases.map((f, k) => (
+                  <li key={f.name} data-reveal>
+                    <span className="how-meta">{String(k + 1).padStart(2, "0")} <i aria-hidden="true" /> {f.time}</span>
+                    <h3>{f.name}</h3>
+                    <p>{f.does}</p>
+                    <span className="how-terms">{f.terms}</span>
+                  </li>
+                ))}
+              </ol>
+              <div className="how-controls" data-reveal>
+                <p className="how-label">Controle</p>
+                <ul>
+                  {controls.map(([t, d]) => (
+                    <li key={t}><h3>{t}</h3><p>{d}</p></li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </section>
 
@@ -146,11 +163,13 @@ export default function Home() {
       </main>
 
       <footer className="foot" data-dark>
+        <div className="w-wrap foot-close" data-reveal>
+          <h2>Transforme sua operação com a Toruz AI.</h2>
+          <a className="pill ghost" href="#diagnostico">Agendar diagnóstico</a>
+        </div>
         <div className="w-wrap foot-grid">
           <div className="foot-brand">
             <Lockup />
-            <p>Transforme sua operação com a Toruz AI.</p>
-            <a className="pill small" href="#diagnostico">Agendar diagnóstico</a>
             <p className="fine">© 2026 Toruz AI</p>
           </div>
           <nav aria-label="Plataforma">
