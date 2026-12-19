@@ -134,14 +134,29 @@ p { text-wrap: pretty; }
 .bar-menu.close .bar-dots i:nth-child(4) { top: 100%; left: 50%; transform: translate(-50%, -50%) scale(1); }
 .bar :focus-visible { outline-offset: -6px; }
 /* Menu aberto: tela clara inteira e os links enormes, como na Mont-Fort. */
-.menu { position: fixed; inset: 0; z-index: -2; display: flex; align-items: center; padding: calc(var(--bar-top) + var(--bar-h)) calc(var(--bar-side) + 24px) 40px; background: rgb(244 245 247 / .97); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); color: var(--tinta); opacity: 0; visibility: hidden; transition: opacity .5s linear, visibility 0s .5s; }
+/* Menu aberto: vidro claro, um brilho bem fraco do espectro no canto, lista com fios finos e números pequenos. */
+.menu { position: fixed; inset: 0; z-index: -2; isolation: isolate; overflow: hidden; display: flex; align-items: center; padding: calc(var(--bar-top) + var(--bar-h)) calc(var(--bar-side) + 24px) 40px; background: rgb(244 245 247 / .96); -webkit-backdrop-filter: blur(22px) saturate(1.2); backdrop-filter: blur(22px) saturate(1.2); color: var(--tinta); opacity: 0; visibility: hidden; transition: opacity .5s linear, visibility 0s .5s; }
 .menu[data-open] { opacity: 1; visibility: visible; transition: opacity .5s linear; }
-.menu ul { display: grid; gap: clamp(8px, 2vh, 24px); }
-.menu li { opacity: 0; transform: translateY(.4em); transition: opacity .6s linear, transform 1.2s cubic-bezier(.16, 1, .3, 1); }
-.menu[data-open] li { opacity: 1; transform: none; }
-.menu a { display: inline-block; padding-bottom: 6px; border-bottom: 1px solid transparent; font-size: clamp(1.75rem, 4.2vw, 3.5rem); font-weight: 300; line-height: 1.1; letter-spacing: .01em; text-transform: uppercase; color: #b8bcc4; transition: color .4s linear; }
-.menu a:hover, .menu a.now { color: var(--tinta); }
-.menu a.now { border-bottom-color: #d9dbe0; }
+.menu-glow { position: absolute; right: -14%; bottom: -30%; z-index: -1; width: 62vmax; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side at 40% 45%, rgb(255 205 190 / .55), transparent), radial-gradient(closest-side at 62% 38%, rgb(190 210 250 / .6), transparent), radial-gradient(closest-side at 52% 66%, rgb(215 200 250 / .5), transparent); filter: blur(60px); opacity: 0; transform: scale(.9); transition: opacity 1s linear, transform 1.6s cubic-bezier(.16, 1, .3, 1); }
+.menu[data-open] .menu-glow { opacity: 1; transform: none; }
+.menu-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); align-items: end; gap: clamp(40px, 8vw, 140px); width: 100%; }
+.menu ul { display: grid; max-width: 560px; padding: 0; list-style: none; border-bottom: 1px solid rgb(0 0 0 / .07); }
+.menu li { border-top: 1px solid rgb(0 0 0 / .07); opacity: 0; filter: blur(6px); transform: translateY(.5em); transition: opacity .6s linear, filter .8s, transform 1.2s cubic-bezier(.16, 1, .3, 1); }
+.menu[data-open] li, .menu[data-open] .menu-side { opacity: 1; filter: none; transform: none; }
+.menu a:not(.pill) { display: flex; align-items: baseline; gap: 18px; padding: clamp(10px, 1.8vh, 18px) 0; color: #a9adb6; transition: color .4s linear; }
+.menu li a small { width: 2ch; font-size: .6875rem; font-variant-numeric: tabular-nums; letter-spacing: .04em; color: #b8bcc4; transition: color .4s linear; }
+.menu li a span { font-size: clamp(1.6rem, 3vw, 2.6rem); font-weight: 300; line-height: 1.1; letter-spacing: -0.04em; transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+/* A seta quadrada, como a dos botões, aparece no hover. */
+.menu li a i { align-self: center; width: 26px; height: 26px; margin-left: auto; border-radius: 2px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h10M9 4l4 4-4 4'/%3E%3C/svg%3E") 50% 50% / 12px no-repeat, var(--tinta); opacity: 0; transform: translateX(-8px); transition: opacity .35s, transform .5s cubic-bezier(.2, .8, .2, 1); }
+.menu li a:hover, .menu li a.now { color: var(--tinta); }
+.menu li a:hover small, .menu li a.now small { color: var(--tinta); }
+.menu li a:hover span { transform: translateX(8px); }
+.menu li a:hover i { opacity: 1; transform: none; }
+.menu-side { display: grid; justify-items: start; gap: 18px; opacity: 0; filter: blur(6px); transform: translateY(.5em); transition: opacity .6s linear, filter .8s, transform 1.2s cubic-bezier(.16, 1, .3, 1); }
+.menu-side p { font-size: .9375rem; line-height: 1.5; color: #6b6e76; }
+.menu-side .pill { --fill: rgb(255 255 255 / .6); --fill-hover: rgb(255 255 255 / .85); --line: rgb(0 0 0 / .06); }
+.menu .menu-wa { display: inline-flex; gap: 6px; padding: 0; font-size: .875rem; color: #6b6e76; border-bottom: 1px solid rgb(0 0 0 / .12); transition: color .3s, border-color .3s; }
+.menu .menu-wa:hover { color: var(--tinta); border-color: var(--tinta); }
 
 /* Cursor, como o da Mont-Fort */
 .cursor { --color: var(--grafite-claro); --scale: 1; position: fixed; top: -26px; left: -26px; z-index: 50; width: 52px; height: 52px; pointer-events: none; opacity: 0; will-change: transform; transition: opacity .5s linear; }
@@ -469,6 +484,9 @@ p { text-wrap: pretty; }
   .bar-line { display: none; }
 }
 @media (max-width: 860px), (max-aspect-ratio: 1/1) {
+  .menu { align-items: flex-start; }
+  .menu-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .menu li a i { display: none; }
   .flow-intro { display: block; }
   .flow-intro p { margin-top: 14px; }
   .flow { height: calc(var(--n) * 60svh + 100svh); }

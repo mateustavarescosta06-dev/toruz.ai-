@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { nav } from "@/lib/content";
+import { nav, whatsapp } from "@/lib/content";
 
 const links = [{ href: "#inicio", label: "Toruz AI" }, ...nav];
 
@@ -135,13 +135,25 @@ export function Header() {
         </button>
       </nav>
       <div id="menu" className="menu" data-open={open || undefined} aria-hidden={!open} inert={!open}>
-        <ul>
-          {[...links, { href: "#diagnostico", label: "Agendar diagnóstico" }].map((l, k) => (
-            <li key={l.href} style={{ transitionDelay: open ? `${0.15 + k * 0.07}s` : "0s" }}>
-              <a href={l.href} className={active === l.href ? "now" : undefined} onClick={() => setOpen(false)}>{l.label}</a>
-            </li>
-          ))}
-        </ul>
+        <span className="menu-glow" aria-hidden="true" />
+        <div className="menu-grid">
+          <ul>
+            {links.map((l, k) => (
+              <li key={l.href} style={{ transitionDelay: open ? `${0.12 + k * 0.06}s` : "0s" }}>
+                <a href={l.href} className={active === l.href ? "now" : undefined} onClick={() => setOpen(false)}>
+                  <small>{String(k + 1).padStart(2, "0")}</small>
+                  <span>{l.label}</span>
+                  <i aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div className="menu-side" style={{ transitionDelay: open ? `${0.12 + links.length * 0.06}s` : "0s" }}>
+            <p>IA aplicada para operações físicas. Agentes que fazem o trabalho do dia a dia, com a sua equipe no controle.</p>
+            <a className="pill small" href="#diagnostico" onClick={() => setOpen(false)}>Agendar diagnóstico</a>
+            <a className="menu-wa" href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer">Falar no WhatsApp <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
       </div>
     </header>
   );
