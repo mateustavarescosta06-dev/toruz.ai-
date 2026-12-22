@@ -1,0 +1,36 @@
+import { Lockup } from "@/components/Lockup";
+import { modules, nav, sectors, whatsapp } from "@/lib/content";
+import { hasPage } from "@/lib/sectorPages";
+
+/** Rodapé de todas as páginas. Os links de seção levam à página inicial; o do diagnóstico, ao formulário da própria página. */
+export function Footer() {
+  return (
+    <footer className="foot" data-dark>
+      <div className="w-wrap foot-close" data-reveal>
+        <h2>Transforme sua operação com a Toruz AI.</h2>
+        <a className="pill ghost" href="#diagnostico">Agendar diagnóstico</a>
+      </div>
+      <div className="w-wrap foot-grid">
+        <div className="foot-brand">
+          <Lockup />
+          <p className="fine">© 2026 Toruz AI</p>
+        </div>
+        <nav aria-label="Plataforma">
+          <h4>Plataforma</h4>
+          {modules.map((m) => <a key={m.name} href="/#plataforma">{m.name}</a>)}
+        </nav>
+        <nav aria-label="Setores">
+          <h4>Setores</h4>
+          {sectors.map((s) => <a key={s.id} href={hasPage(s.id) ? `/setores/${s.id}` : "/#setores"}>{s.name}</a>)}
+        </nav>
+        <nav aria-label="Empresa">
+          <h4>Empresa</h4>
+          {nav.map((item) => <a key={item.href} href={`/${item.href}`}>{item.label}</a>)}
+          <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener">WhatsApp</a>
+        </nav>
+      </div>
+      <p className="foot-tag w-wrap" lang="en">Intelligence comes full circle.</p>
+      <p className="foot-word" aria-hidden="true">toruz</p>
+    </footer>
+  );
+}

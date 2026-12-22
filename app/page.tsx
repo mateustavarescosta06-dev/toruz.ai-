@@ -2,16 +2,16 @@ import { AgentTags } from "@/components/AgentTags";
 import { AreasFlow } from "@/components/AreasFlow";
 import { Carousel } from "@/components/Carousel";
 import { Cursor } from "@/components/Cursor";
-import { ContactForm } from "@/components/ContactForm";
+import { Contact } from "@/components/Contact";
+import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { HowWeWork } from "@/components/HowWeWork";
-import { Lockup } from "@/components/Lockup";
 import { Opening } from "@/components/Opening";
 import { Reveal } from "@/components/Reveal";
 import { Rotator } from "@/components/Rotator";
 import { Sectors } from "@/components/Sectors";
 import { SmoothScroll } from "@/components/SmoothScroll";
-import { areas, cases, heroWords, modules, nav, sectors, whatsapp } from "@/lib/content";
+import { areas, cases, heroWords, modules } from "@/lib/content";
 
 /** A frase grande: palavras-chave ficam pretas, o resto cinza, e todas começam apagadas. */
 const thesis: [string, boolean][] = [
@@ -110,53 +110,11 @@ export default function Home() {
             </div>
           </section>
 
-          <section id="equipe" className="team" data-dark aria-labelledby="equipe-titulo">
-            <img className="team-bg" src="/fotos/equipe.webp" alt="" loading="lazy" />
-            <div className="w-wrap team-row" data-reveal>
-              <h2 id="equipe-titulo">A equipe que coloca agentes para trabalhar.</h2>
-              <p>Desenhamos com cada área, construímos em ciclos de duas semanas e seguimos operando com você.</p>
-            </div>
-            <div className="w-wrap team-cards">
-              <div id="diagnostico" className="light-card" tabIndex={-1}>
-                <h3>Agendar diagnóstico</h3>
-                <ContactForm />
-              </div>
-              <a className="glass-card" href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener">
-                <h3>Falar no WhatsApp</h3>
-                <span className="arrow" aria-hidden="true">→</span>
-              </a>
-            </div>
-          </section>
+          <Contact />
         </div>
       </main>
 
-      <footer className="foot" data-dark>
-        <div className="w-wrap foot-close" data-reveal>
-          <h2>Transforme sua operação com a Toruz AI.</h2>
-          <a className="pill ghost" href="#diagnostico">Agendar diagnóstico</a>
-        </div>
-        <div className="w-wrap foot-grid">
-          <div className="foot-brand">
-            <Lockup />
-            <p className="fine">© 2026 Toruz AI</p>
-          </div>
-          <nav aria-label="Plataforma">
-            <h4>Plataforma</h4>
-            {modules.map((m) => <a key={m.name} href="#plataforma">{m.name}</a>)}
-          </nav>
-          <nav aria-label="Setores">
-            <h4>Setores</h4>
-            {sectors.map((s) => <a key={s.id} href="#setores">{s.name}</a>)}
-          </nav>
-          <nav aria-label="Empresa">
-            <h4>Empresa</h4>
-            {nav.map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}
-            <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener">WhatsApp</a>
-          </nav>
-        </div>
-        <p className="foot-tag w-wrap" lang="en">Intelligence comes full circle.</p>
-        <p className="foot-word" aria-hidden="true">toruz</p>
-      </footer>
+      <Footer />
     </>
   );
 }

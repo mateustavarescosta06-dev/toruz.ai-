@@ -12,12 +12,14 @@ const links = [{ href: "#inicio", label: "Toruz AI" }, ...nav];
  * - um traço só desliza até o link sob o mouse e volta ao da seção atual;
  * - "Menu" rola o texto no hover, e os dois pontos viram quatro, em losango, com o menu aberto.
  */
-export function Header() {
+export function Header({ current }: { current?: string }) {
+  // Fora da página inicial (current vem preenchido), os links de seção voltam para ela e a seção marcada é fixa.
+  const to = (hash: string) => (current ? `/${hash}` : hash);
   const ref = useRef<HTMLElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const line = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState("#inicio");
+  const [active, setActive] = useState(current ?? "#inicio");
   const openRef = useRef(false);
   openRef.current = open;
 
@@ -85,6 +87,7 @@ export function Header() {
 
   // Seção atual: o traço fica no link dela.
   useEffect(() => {
+    if (current) return;
     const targets = links.map((l) => document.querySelector(l.href)).filter((el): el is Element => !!el);
     const io = new IntersectionObserver(
       (entries) => {
@@ -94,12 +97,12 @@ export function Header() {
     );
     targets.forEach((t) => io.observe(t));
     return () => io.disconnect();
-  }, []);
+  }, [current]);
 
   useEffect(() => {
-    const el = list.current?.querySelector(`a[href="${active}"]`) ?? null;
+    const el = list.current?.querySelector(`a[data-to="${active}"]`) ?? null;
     slide(el);
-    const onResize = () => slide(list.current?.querySelector(`a[href="${active}"]`) ?? null);
+    const onResize = () => slide(list.current?.querySelector(`a[data-to="${active}"]`) ?? null);
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, [active]);
@@ -116,9 +119,9 @@ export function Header() {
   return (
     <header ref={ref} className="bar" data-state="top" data-open={open || undefined}>
       <nav aria-label="Principal">
-        <div ref={list} className="bar-list" onMouseLeave={() => slide(list.current?.querySelector(`a[href="${active}"]`) ?? null)}>
+        <div ref={list} className="bar-list" onMouseLeave={() => slide(list.current?.querySelector(`a[data-to="${active}"]`) ?? null)}>
           {links.map((l, k) => (
-            <a key={l.href} href={l.href} className={`bar-item${k ? " side" : ""}${active === l.href ? " now" : ""}`} onMouseEnter={(e) => slide(e.currentTarget)}>
+            <a key={l.href} href={to(l.href)} data-to={l.href} className={`bar-item${k ? " side" : ""}${active === l.href ? " now" : ""}`} onMouseEnter={(e) => slide(e.currentTarget)}>
               <span>{l.label}</span>
             </a>
           ))}
@@ -140,7 +143,7 @@ export function Header() {
           <ul>
             {links.map((l, k) => (
               <li key={l.href} style={{ transitionDelay: open ? `${0.12 + k * 0.06}s` : "0s" }}>
-                <a href={l.href} className={active === l.href ? "now" : undefined} onClick={() => setOpen(false)}>
+                <a href={to(l.href)} className={active === l.href ? "now" : undefined} onClick={() => setOpen(false)}>
                   <small>{String(k + 1).padStart(2, "0")}</small>
                   <span>{l.label}</span>
                   <i aria-hidden="true" />

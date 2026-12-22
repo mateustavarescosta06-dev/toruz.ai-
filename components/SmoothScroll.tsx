@@ -12,6 +12,9 @@ export function SmoothScroll() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const lenis = new Lenis({ lerp: 0.1, smoothWheel: true, anchors: true, autoRaf: true });
+    // Quem chega de outra página com uma seção no endereço (/#equipe) vai direto para ela.
+    const target = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
+    if (target) lenis.scrollTo(target, { immediate: true, force: true });
     return () => lenis.destroy();
   }, []);
   return null;

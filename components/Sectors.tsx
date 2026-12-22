@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { cycles, sectors } from "@/lib/content";
+import { hasPage } from "@/lib/sectorPages";
 
 /**
  * Setores no desenho da Wonderful:
@@ -45,7 +46,9 @@ export function Sectors() {
           <h3 className="sector-name" key={`n-${s.id}`}>{s.name}</h3>
           <div className="sector-foot" key={`f-${s.id}`}>
             <p>{s.motto}</p>
-            <a className="chip-btn" href="#etapas">Ver cada etapa</a>
+            {hasPage(s.id)
+              ? <a className="chip-btn" href={`/setores/${s.id}`}>Conhecer o setor</a>
+              : <a className="chip-btn" href="#etapas">Ver cada etapa</a>}
           </div>
         </div>
 
