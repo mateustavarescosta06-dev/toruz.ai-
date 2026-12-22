@@ -15,8 +15,8 @@ export type Sector = { id: string; name: string; card: string; motto: string; ph
 
 /** Setores: cards do carrossel e abas. Frases são capacidades, não casos de clientes. */
 export const sectors: Sector[] = [
-  { id: "distribuicao", name: "Distribuição", card: "Agentes que ligam pedido, estoque e nota.", motto: "Pedido, estoque e margem", photo: "distribuicao" },
-  { id: "brokers", name: "Brokers", card: "Agentes que comparam cotações e montam a proposta.", motto: "Cotação, velocidade e confiança", photo: "combustivel" },
+  { id: "distribuicao", name: "Distribuição", card: "Agentes que ligam pedido, estoque e nota.", motto: "Pedido, estoque e margem", photo: "distribuicao", cycle: "pedido" },
+  { id: "brokers", name: "Brokers", card: "Agentes que comparam cotações e montam a proposta.", motto: "Cotação, velocidade e confiança", photo: "combustivel", cycle: "cotacao" },
   { id: "industria", name: "Indústria", card: "Agentes que acompanham ordens de serviço e manutenção.", motto: "Ordem, custo e manutenção", photo: "industria", cycle: "servico" },
   { id: "aviacao", name: "Aviação executiva", card: "Agentes que cotam, preparam e faturam cada voo.", motto: "Segurança, prazo e rastreabilidade", photo: "aviacao", cycle: "voo" },
 ];
@@ -52,6 +52,32 @@ export const cycles: Cycle[] = [
       { name: "Estoque", agent: "O agente dá baixa nas peças usadas e avisa o que chegou ao ponto de reposição.", human: "O almoxarifado confere a contagem." },
       { name: "Compras", agent: "O agente pede cotação aos fornecedores e compara preço e prazo.", human: "Suprimentos escolhe e aprova o pedido." },
       { name: "Painel", agent: "O agente reúne custo, margem e pendências da ordem e atualiza a próxima agenda.", human: "A diretoria acompanha em um só lugar." },
+    ],
+  },
+  {
+    id: "pedido",
+    label: "Pedido de distribuição",
+    steps: [
+      { name: "Pedido", agent: "O agente lê o pedido que chegou por e‑mail, WhatsApp ou portal e confere preço e estoque.", human: "O comercial confirma as condições especiais." },
+      { name: "Separação", agent: "O agente reserva o estoque e gera a lista de separação por corredor.", human: "O armazém confirma o que foi separado." },
+      { name: "Expedição", agent: "O agente agenda a doca e a transportadora e avisa o cliente do prazo.", human: "A logística libera a carga." },
+      { name: "Faturamento", agent: "O agente prepara a nota a partir do pedido separado.", human: "O financeiro confere e emite." },
+      { name: "Entrega", agent: "O agente acompanha a entrega e registra o comprovante.", human: "O motorista envia o comprovante." },
+      { name: "Cobrança", agent: "O agente concilia o pagamento e lembra os clientes em atraso.", human: "O financeiro negocia as exceções." },
+      { name: "Painel", agent: "O agente reúne margem, prazo e pendências por cliente.", human: "A diretoria acompanha em um só lugar." },
+    ],
+  },
+  {
+    id: "cotacao",
+    label: "Cotação de um broker",
+    steps: [
+      { name: "Pedido", agent: "O agente lê o pedido do cliente e identifica produto, volume e prazo.", human: "O broker confirma o escopo." },
+      { name: "Cotação", agent: "O agente pede preço a vários fornecedores ao mesmo tempo.", human: "O broker escolhe quem cotar." },
+      { name: "Comparação", agent: "O agente coloca preço, prazo e condições lado a lado.", human: "O broker decide a melhor opção." },
+      { name: "Proposta", agent: "O agente monta a proposta com a margem combinada.", human: "O broker aprova o preço final." },
+      { name: "Fechamento", agent: "O agente prepara o contrato e os documentos do pedido.", human: "O cliente assina." },
+      { name: "Acompanhamento", agent: "O agente acompanha a entrega e avisa qualquer atraso.", human: "O broker trata as exceções." },
+      { name: "Painel", agent: "O agente reúne volume, margem e pendências por cliente.", human: "A diretoria acompanha em um só lugar." },
     ],
   },
 ];

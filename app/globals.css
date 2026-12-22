@@ -266,28 +266,36 @@ p { text-wrap: pretty; }
 
 /* 5. Abas por setor */
 .sectors h2 { color: var(--tinta); font-size: clamp(2rem, 3.4vw, 3rem); line-height: 1.05; max-width: 22ch; margin-inline: auto; }
-.tabs { display: flex; gap: 2px; width: max-content; max-width: 100%; margin: 30px auto 44px; padding: 4px; overflow-x: auto; border-radius: 999px; background: #f3f3f3; scrollbar-width: none; }
-.tabs button { padding: 8px 16px; border: 0; border-radius: 999px; background: transparent; color: #6b6b6b; font-size: .875rem; white-space: nowrap; transition: background-color .2s, color .2s; }
-.tabs button[aria-selected="true"] { background: var(--branco); color: var(--tinta); box-shadow: 0 1px 3px rgb(0 0 0 / .08); }
-.sector { position: relative; display: grid; place-items: center; aspect-ratio: 1184 / 620; min-height: 420px; overflow: hidden; border-radius: 12px; color: var(--branco); background: #222; }
-.sector img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .8s; }
+/* Setores, no desenho da Wonderful: abas, cartão grande com o nome no meio e o lema e o botão perto da base. */
+.tabs { display: flex; gap: 2px; width: max-content; max-width: 100%; margin: 30px auto 44px; padding: 4px; overflow-x: auto; border-radius: 6px; background: #f2f2f3; scrollbar-width: none; }
+.tabs button { padding: 9px 16px; border: 0; border-radius: 4px; background: transparent; color: #8a8a90; font-size: .875rem; letter-spacing: -0.02em; white-space: nowrap; cursor: pointer; transition: background-color .3s, color .3s, box-shadow .3s; }
+.tabs button:hover { color: var(--tinta); }
+.tabs button[aria-selected="true"] { background: var(--branco); color: var(--tinta); box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 4px 12px -6px rgb(0 0 0 / .12); }
+.sector { position: relative; aspect-ratio: 3 / 2; max-height: min(78svh, 760px); width: 100%; overflow: hidden; border-radius: 12px; color: var(--branco); background: #222; }
+.sector img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .9s linear, transform 1.4s var(--ease); }
 .sector img[data-on] { opacity: 1; }
-.sector::after { content: ""; position: absolute; inset: 0; background: var(--grain), rgb(0 0 0 / .26); background-blend-mode: overlay, normal; }
-.sector-copy { position: relative; z-index: 1; display: grid; justify-items: center; gap: 16px; padding: 24px; text-align: center; animation: focus .8s both; }
-.sector-copy h3 { font-size: clamp(2.75rem, 5.4vw, 5rem); line-height: 1; font-weight: 300; letter-spacing: -0.045em; }
-.sector-copy p { color: rgb(255 255 255 / .88); }
-.cycle { width: calc(100% - 32px); max-width: 760px; max-height: calc(100svh - 48px); margin: auto; padding: 32px; border: 0; border-radius: 12px; background: var(--branco); color: var(--tinta); color-scheme: light; }
-.cycle::backdrop { background: rgb(0 0 0 / .5); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.cycle-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
-.cycle-head h3 { font-size: 1.75rem; font-weight: 300; letter-spacing: -0.04em; }
-.cycle-head button { width: 36px; height: 36px; flex: none; border: 0; border-radius: 50%; background: #f0f0f0; font-size: 1.25rem; line-height: 1; }
-.cycle-note { margin-top: 6px; font-size: .875rem; color: #6b6b6b; }
-.cycle ol { display: grid; gap: 18px; margin-top: 26px; }
-.cycle li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding-top: 16px; border-top: 1px solid #ececec; }
-.cycle .n { font-size: .8125rem; color: #9a9a9a; }
-.cycle h4 { font-weight: 600; }
-.cycle li p { margin-top: 4px; font-size: .9375rem; }
-.cycle .human { color: #6b6b6b; }
+.sector:hover img[data-on] { transform: scale(1.025); }
+.sector::after { content: ""; position: absolute; inset: 0; background: var(--grain), linear-gradient(rgb(0 0 0 / .14), rgb(0 0 0 / .06) 40%, rgb(0 0 0 / .5)); background-blend-mode: overlay, normal; }
+.sector-name { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; padding: 24px; font-size: clamp(2.75rem, 5vw, 4.5rem); font-weight: 300; line-height: 1; letter-spacing: -0.04em; text-align: center; animation: focus .8s both; }
+.sector-foot { position: absolute; left: 0; right: 0; bottom: clamp(26px, 5%, 48px); z-index: 1; display: grid; justify-items: center; gap: 16px; padding-inline: 24px; text-align: center; animation: focus .8s .1s both; }
+.sector-foot p { font-size: 1.0625rem; letter-spacing: -0.02em; color: rgb(255 255 255 / .88); }
+
+/* Cada etapa do setor, como o "Connect every step…" das páginas de setor da Wonderful: título à esquerda e uma
+   sanfona de fios finos à direita, com uma etapa aberta por vez. */
+.steps { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 110px); margin-top: clamp(56px, 7vw, 96px); text-align: left; animation: focus-in .7s both; }
+.steps-head h3 { max-width: 14ch; font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 300; line-height: 1.1; letter-spacing: -0.04em; color: var(--tinta); }
+.steps-head p { max-width: 34ch; margin-top: 14px; font-size: .9375rem; line-height: 1.5; color: #8a8a90; }
+.steps-list { padding: 0; list-style: none; border-bottom: 1px solid #ececee; }
+.steps-list li { border-top: 1px solid #ececee; }
+.steps-list button { display: block; width: 100%; padding: 16px 0; border: 0; background: none; font: inherit; font-size: 1.25rem; font-weight: 300; letter-spacing: -0.03em; text-align: left; color: #8a8a90; cursor: pointer; transition: color .35s; }
+.steps-list button:hover, .steps-list li[data-open] button { color: var(--tinta); }
+.steps-list button:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+.steps-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .6s var(--ease); }
+.steps-body > div { min-height: 0; overflow: hidden; }
+.steps-list li[data-open] .steps-body { grid-template-rows: 1fr; }
+.steps-body p { max-width: 52ch; font-size: .9375rem; line-height: 1.55; color: #6b6b70; opacity: 0; transition: opacity .35s; }
+.steps-list li[data-open] .steps-body p { opacity: 1; transition-delay: .15s; }
+.steps-body .steps-human { margin-top: 6px; padding-bottom: 20px; color: var(--tinta); }
 
 
 /* Títulos entrando palavra por palavra */
@@ -435,11 +443,6 @@ p { text-wrap: pretty; }
 .flow-lines li[data-state="you"] .flow-status, .flow-lines li[data-state="team"] .flow-status { color: #2f8a4f; }
 
 /* Abas de setores: barra de tempo na aba ativa e a foto aproximando devagar */
-.tabs button { position: relative; }
-.tab-time { position: absolute; left: 14px; right: 14px; bottom: 3px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #e5483f, #f08a32, #f4c040, #4fb25c, #3a86d8, #7b6fe0); transform-origin: 0 50%; animation: tab-time 6s linear both; }
-@keyframes tab-time { from { transform: scaleX(0); } }
-.sector img[data-on] { animation: kb 9s var(--ease) both; }
-@keyframes kb { from { transform: scale(1.08); } }
 
 /* 6. Fechamento sobre a foto da equipe */
 .team { position: relative; isolation: isolate; overflow: clip; padding-block: clamp(120px, 16vw, 220px) clamp(80px, 10vw, 140px); color: var(--branco); background: var(--preto); }
@@ -486,6 +489,8 @@ p { text-wrap: pretty; }
   .bar-line { display: none; }
 }
 @media (max-width: 860px), (max-aspect-ratio: 1/1) {
+  .sector { aspect-ratio: 4 / 5; }
+  .steps { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .menu { align-items: flex-start; }
   .menu-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .menu li a i { display: none; }
@@ -533,10 +538,10 @@ p { text-wrap: pretty; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .opening { height: 100svh; }
-  .hero-row > *, .areas, .rotator span, .sector-copy { animation: none; }
+  .hero-row > *, .areas, .rotator span, .sector-name, .sector-foot, .steps { animation: none; }
   .tagline { animation: none; }
   [data-reveal], .js h2[data-split] .wd { transition: none; }
-  .silk .top, .sector img[data-on], .tab-time, .flow-lines li, .flow-lead-m, .flow-sky, .flow-sphere, .flow-sphere::before, .flow-orb::before, .flow-chip, .flow-mark, .flow-live::before { animation: none !important; }
+  .silk .top, .flow-lines li, .flow-lead-m, .flow-sky, .flow-sphere, .flow-sphere::before, .flow-orb::before, .flow-chip, .flow-mark, .flow-live::before { animation: none !important; }
 }
 
 /* Letra de máquina nas etiquetas técnicas: números, status e faixa de áreas. */
