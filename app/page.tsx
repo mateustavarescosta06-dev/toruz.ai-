@@ -4,21 +4,14 @@ import { Carousel } from "@/components/Carousel";
 import { Cursor } from "@/components/Cursor";
 import { ContactForm } from "@/components/ContactForm";
 import { Header } from "@/components/Header";
+import { HowWeWork } from "@/components/HowWeWork";
 import { Lockup } from "@/components/Lockup";
 import { Opening } from "@/components/Opening";
 import { Reveal } from "@/components/Reveal";
 import { Rotator } from "@/components/Rotator";
 import { Sectors } from "@/components/Sectors";
 import { SmoothScroll } from "@/components/SmoothScroll";
-import { areas, cases, heroWords, modules, nav, phases, sectors, whatsapp } from "@/lib/content";
-
-/** Como cada agente fica sob controle: o que a plataforma já promete, dito em quatro linhas. */
-const controls: [string, string][] = [
-  ["Cada agente tem um dono", "Uma pessoa da sua equipe responde por ele e acompanha o que ele faz."],
-  ["Tudo fica registrado", "Cada ação do agente fica no histórico: o que fez, quando e quem aprovou."],
-  ["Aprovação onde importa", "Pagamentos, preços e publicações esperam uma pessoa da equipe aprovar."],
-  ["Um módulo por vez", "Cada módulo entra em produção ligado aos sistemas que você já usa."],
-];
+import { areas, cases, heroWords, modules, nav, sectors, whatsapp } from "@/lib/content";
 
 /** A frase grande: palavras-chave ficam pretas, o resto cinza, e todas começam apagadas. */
 const thesis: [string, boolean][] = [
@@ -108,32 +101,7 @@ export default function Home() {
 
           </section>
 
-          <section id="como" className="w-sec how" aria-labelledby="como-titulo">
-            <div className="w-wrap">
-              <div className="how-head" data-reveal>
-                <h2 id="como-titulo">Como trabalhamos.</h2>
-                <p>Começamos pelo diagnóstico, colocamos um módulo por vez em produção e seguimos operando com você.</p>
-              </div>
-              <ol className="how-phases">
-                {phases.map((f, k) => (
-                  <li key={f.name} data-reveal>
-                    <span className="how-meta">{String(k + 1).padStart(2, "0")} <i aria-hidden="true" /> {f.time}</span>
-                    <h3>{f.name}</h3>
-                    <p>{f.does}</p>
-                    <span className="how-terms">{f.terms}</span>
-                  </li>
-                ))}
-              </ol>
-              <div className="how-controls" data-reveal>
-                <p className="how-label">Controle</p>
-                <ul>
-                  {controls.map(([t, d]) => (
-                    <li key={t}><h3>{t}</h3><p>{d}</p></li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </section>
+          <HowWeWork />
 
           <section id="setores" className="w-sec sectors" aria-labelledby="setores-titulo">
             <h2 id="setores-titulo" className="w-wrap center" data-reveal>Dentro de operações que não podem parar</h2>
