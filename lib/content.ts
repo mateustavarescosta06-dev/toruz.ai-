@@ -16,7 +16,7 @@ export type Sector = { id: string; name: string; card: string; motto: string; ph
 /** Setores: cards do carrossel e abas. Frases são capacidades, não casos de clientes. */
 export const sectors: Sector[] = [
   { id: "distribuicao", name: "Distribuição", card: "Agentes que ligam pedido, estoque e nota.", motto: "Pedido, estoque e margem", photo: "distribuicao", cycle: "pedido" },
-  { id: "brokers", name: "Brokers", card: "Agentes que comparam cotações e montam a proposta.", motto: "Cotação, velocidade e confiança", photo: "combustivel", cycle: "cotacao" },
+  { id: "brokers", name: "Brokers", card: "Agentes que comparam cotações e montam a proposta.", motto: "Cotação, velocidade e confiança", photo: "equipe", cycle: "cotacao" },
   { id: "industria", name: "Indústria", card: "Agentes que acompanham ordens de serviço e manutenção.", motto: "Ordem, custo e manutenção", photo: "metalurgia", cycle: "servico" },
   { id: "aviacao", name: "Aviação executiva", card: "Agentes que cotam, preparam e faturam cada voo.", motto: "Segurança, prazo e rastreabilidade", photo: "aviacao", cycle: "voo" },
 ];
@@ -112,7 +112,7 @@ export const cases: Case[] = [
   { name: "Terminais de combustível", text: "Agentes que conferem os tanques e programam os carregamentos.", photo: "tanques" },
   { name: "Manutenção", text: "Agentes que acompanham ordens de serviço e inspeções.", photo: "industria" },
   { name: "Metalurgia", text: "Agentes que transformam pedidos em ordens de produção.", photo: "metalurgia" },
-  { name: "Brokers", text: "Agentes que comparam cotações e montam a proposta.", photo: "combustivel" },
+  { name: "Brokers", text: "Agentes que comparam cotações e montam a proposta.", photo: "equipe" },
   { name: "Aviação executiva", text: "Agentes que cotam, preparam e faturam cada voo.", photo: "aviacao" },
   { name: "Centros de distribuição", text: "Agentes que agendam docas e conferem cada carga.", photo: "doca" },
 ];

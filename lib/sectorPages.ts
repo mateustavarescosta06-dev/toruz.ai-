@@ -88,6 +88,68 @@ export const sectorPages: SectorPage[] = [
       ],
     },
   },
+  {
+    id: "brokers",
+    intro: "Do pedido do cliente à proposta fechada. Os agentes cotam e comparam, e o broker decide.",
+    description: "Agentes de IA para brokers: leitura do pedido, cotação com vários fornecedores, comparação, proposta e acompanhamento, com a decisão sempre nas mãos do broker.",
+    systems: ["WhatsApp", "E‑mail", "CRM", "ERP", "Planilhas"],
+    gainsTitle: "O que muda para o broker.",
+    gains: [
+      { icon: "fluxo", title: "Todos os fornecedores de uma vez", text: "O agente lê o pedido, monta a cotação e envia ao mesmo tempo para os fornecedores que você escolher." },
+      { icon: "margem", title: "Opções lado a lado", text: "Cada resposta chega de um jeito. O agente organiza preço, prazo e condições numa comparação só." },
+      { icon: "aviso", title: "Proposta pronta para revisar", text: "Escolhida a melhor opção, a proposta sai com a margem combinada e espera você aprovar o preço final." },
+    ],
+    stepsTitle: "Cada etapa da cotação, ligada à próxima.",
+    stepPhotos: ["equipe", "doca", "distribuicao", "equipe", "equipe", "logistica", "equipe"],
+    whyTitle: "Por que a Toruz.",
+    whyText: "Broker vive de relação e de tempo de resposta. Os agentes cuidam da cotação, da comparação e dos papéis, e a conversa com o cliente continua sua.",
+    why: [
+      { title: "A decisão é sempre do broker", text: "Quem cotar, qual opção seguir e o preço final são escolhas suas. O agente prepara, mostra e espera." },
+      { title: "Nos canais que você já usa", text: "O pedido chega pelo WhatsApp ou por e‑mail, e é por lá que a cotação sai. Você não muda de ferramenta para começar." },
+      { title: "Um módulo por vez", text: "Começamos pela etapa que mais pesa hoje e colocamos um módulo por vez em produção." },
+    ],
+    scene: {
+      agent: "Cotações",
+      tools: ["WhatsApp", "E‑mail", "Planilhas"],
+      tasks: [
+        { text: "Pedido do cliente lido no WhatsApp." },
+        { text: "Cotação enviada aos fornecedores escolhidos." },
+        { text: "Respostas organizadas lado a lado." },
+        { text: "Proposta montada com a margem combinada.", approval: "Aguarda o broker" },
+      ],
+    },
+  },
+  {
+    id: "aviacao",
+    intro: "Do pedido de voo ao próximo voo, com agentes em cada etapa e a sua equipe liberando cada uma.",
+    description: "Agentes de IA para aviação executiva: cotação de voo, preparação, relatório do piloto, faturamento, manutenção e compras no mesmo fluxo, com a liberação sempre na sua equipe.",
+    systems: ["ERP", "Agenda de voos", "Emissor de notas", "WhatsApp", "Planilhas"],
+    gainsTitle: "O que muda na sua operação aérea.",
+    gains: [
+      { icon: "fluxo", title: "Cotação com tudo verificado", text: "O agente lê o pedido, verifica aeronave e equipe e monta a proposta. O comercial aprova o preço." },
+      { icon: "aviso", title: "Documento lembrado antes de vencer", text: "Os papéis da aeronave e dos pilotos são conferidos em cada preparação, e os vencimentos aparecem com antecedência." },
+      { icon: "margem", title: "Custo de cada voo à vista", text: "Custo, receita e pendências de cada voo ficam num só lugar, do combustível ao relatório do piloto." },
+    ],
+    stepsTitle: "Cada etapa do voo, ligada à próxima.",
+    stepPhotos: ["equipe", "combustivel", "aviacao", "equipe", "industria", "distribuicao", "aviacao"],
+    whyTitle: "Por que a Toruz.",
+    whyText: "Um voo passa por comercial, coordenação, hangar e financeiro. Ligamos essas áreas no mesmo fluxo, e quem libera cada etapa é a sua equipe.",
+    why: [
+      { title: "Quem libera o voo é gente", text: "A coordenação libera o voo, e o chefe de manutenção confirma as inspeções. O agente prepara e registra, não decide." },
+      { title: "Tudo rastreável", text: "O que o agente conferiu, quando conferiu e quem aprovou ficam no histórico de cada voo." },
+      { title: "Um módulo por vez", text: "Começamos pela etapa que mais pesa hoje e colocamos um módulo por vez em produção, nos sistemas que você já usa." },
+    ],
+    scene: {
+      agent: "Voos",
+      tools: ["Agenda", "Combustível", "Documentos"],
+      tasks: [
+        { text: "Pedido lido, aeronave e equipe verificadas." },
+        { text: "Combustível cotado por aeroporto." },
+        { text: "Documentos da aeronave e dos pilotos conferidos." },
+        { text: "Voo pronto para liberar.", approval: "Aguarda a coordenação" },
+      ],
+    },
+  },
 ];
 
 export const hasPage = (id: string) => sectorPages.some((p) => p.id === id);
