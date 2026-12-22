@@ -70,7 +70,7 @@ export default async function SectorPage({ params }: PageProps<"/setores/[id]">)
         <section className="sx-hero" data-dark aria-labelledby="setor-titulo">
           <picture>
             <source media="(max-width: 860px), (max-aspect-ratio: 1/1)" srcSet={`/fotos/${sector.photo}-v.webp`} />
-            <img src={`/fotos/${sector.photo}.webp`} alt="" fetchPriority="high" />
+            <img src={`/fotos/${sector.photo}.webp`} alt="" fetchPriority="high" style={{ objectPosition: page.focus }} />
           </picture>
           <div className="w-wrap sx-copy">
             <h1 id="setor-titulo">{sector.name}</h1>

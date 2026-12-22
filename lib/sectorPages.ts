@@ -3,6 +3,8 @@ import type { ServiceTask } from "./content";
 export type SectorPage = {
   /** Mesmo id do setor em content.ts; é também o endereço: /setores/<id>. */
   id: string;
+  /** Ponto da foto da abertura que não pode ser cortado no celular (object-position). */
+  focus?: string;
   /** Frase da abertura, ao lado do fio vertical. */
   intro: string;
   /** Resumo para o Google e para o compartilhamento. */
@@ -51,6 +53,38 @@ export const sectorPages: SectorPage[] = [
         { text: "Estoque reservado para a separação." },
         { text: "Doca e transportadora agendadas." },
         { text: "Desconto acima da regra neste pedido.", approval: "Aguarda o comercial" },
+      ],
+    },
+  },
+  {
+    id: "industria",
+    focus: "100% 50%",
+    intro: "Do orçamento ao fechamento da ordem de serviço, com agentes em cada etapa e a sua equipe no controle.",
+    description: "Agentes de IA para indústria e manutenção: orçamento, agenda, relatório de campo, nota, estoque e compras na mesma ordem de serviço, com aprovação da sua equipe.",
+    systems: ["ERP", "Ordens de serviço", "WhatsApp", "E‑mail", "Planilhas"],
+    gainsTitle: "O que muda na sua indústria.",
+    gains: [
+      { icon: "fluxo", title: "Relatório que já vira nota", text: "O técnico envia o relatório de campo. O agente registra horas e peças e prepara a nota com os valores combinados." },
+      { icon: "margem", title: "Custo da ordem à vista", text: "Horas, peças e compras de cada ordem ficam reunidas, para você ver a margem sem esperar o fechamento do mês." },
+      { icon: "aviso", title: "Peça em falta vira cotação", text: "No ponto de reposição, o agente avisa, pede preço aos fornecedores e espera suprimentos aprovar a compra." },
+    ],
+    stepsTitle: "Cada etapa da ordem, ligada à próxima.",
+    stepPhotos: ["equipe", "logistica", "metalurgia", "equipe", "distribuicao", "doca", "equipe"],
+    whyTitle: "Por que a Toruz.",
+    whyText: "A ordem de serviço passa por muitas mãos. Ligamos orçamento, campo, estoque e nota no mesmo fluxo, e uma pessoa da sua equipe aprova o que importa.",
+    why: [
+      { title: "Nos sistemas que você já usa", text: "Os agentes se ligam ao ERP, ao emissor de notas, ao WhatsApp e às planilhas. Você não troca de sistema para começar." },
+      { title: "O campo continua simples", text: "O técnico manda o relatório como já faz hoje. Quem organiza, registra e cobra o que faltou é o agente." },
+      { title: "Um módulo por vez", text: "Começamos pela etapa que mais pesa hoje e colocamos um módulo por vez em produção." },
+    ],
+    scene: {
+      agent: "Serviços",
+      tools: ["Relatório", "ERP", "Compras"],
+      tasks: [
+        { text: "Relatório de campo lido e registrado." },
+        { text: "Horas e peças lançadas na ordem." },
+        { text: "Baixa das peças feita no estoque." },
+        { text: "Pedido de reposição montado e cotado.", approval: "Aguarda suprimentos" },
       ],
     },
   },
