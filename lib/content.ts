@@ -84,15 +84,15 @@ export const cycles: Cycle[] = [
 
 /** Catálogo de módulos do brand book. A ordem é a das correntes de luz, de cima para baixo. */
 export const modules = [
-  { name: "Financeiro e fiscal", does: "Emite notas a partir do evento da operação, concilia recebimentos e cobra atrasos." },
-  { name: "Compras e cotações", does: "Pede cotação a fornecedores, compara preço e prazo e monta o pedido para aprovação." },
-  { name: "Estoque e ferramentas", does: "Registra entradas e saídas, controla calibração e avisa o ponto de reposição." },
-  { name: "Documentação e auditoria", does: "Arquiva e lê documentos, avisa vencimentos com antecedência e monta dossiês de auditoria." },
-  { name: "Operação e agenda", does: "Programa equipe, recursos e turnos e consolida os relatórios de campo." },
-  { name: "Comercial", does: "Responde pedidos de orçamento, qualifica clientes e agenda." },
-  { name: "Marketing", does: "Rascunha conteúdos a partir da operação, organiza os contatos que chegam e monta o relatório das campanhas." },
-  { name: "Sistemas e integrações", does: "Liga ERP, emissor de notas, e‑mail, WhatsApp e planilhas, e avisa quando algo para de sincronizar." },
-  { name: "Painel de gestão", does: "Reúne os números de todas as áreas em uma visão semanal para a diretoria." },
+  { id: "financeiro", name: "Financeiro e fiscal", does: "Emite notas a partir do evento da operação, concilia recebimentos e cobra atrasos." },
+  { id: "compras", name: "Compras e cotações", does: "Pede cotação a fornecedores, compara preço e prazo e monta o pedido para aprovação." },
+  { id: "estoque", name: "Estoque e ferramentas", does: "Registra entradas e saídas, controla calibração e avisa o ponto de reposição." },
+  { id: "documentacao", name: "Documentação e auditoria", does: "Arquiva e lê documentos, avisa vencimentos com antecedência e monta dossiês de auditoria." },
+  { id: "operacao", name: "Operação e agenda", does: "Programa equipe, recursos e turnos e consolida os relatórios de campo." },
+  { id: "comercial", name: "Comercial", does: "Responde pedidos de orçamento, qualifica clientes e agenda." },
+  { id: "marketing", name: "Marketing", does: "Rascunha conteúdos a partir da operação, organiza os contatos que chegam e monta o relatório das campanhas." },
+  { id: "sistemas", name: "Sistemas e integrações", does: "Liga ERP, emissor de notas, e‑mail, WhatsApp e planilhas, e avisa quando algo para de sincronizar." },
+  { id: "painel", name: "Painel de gestão", does: "Reúne os números de todas as áreas em uma visão semanal para a diretoria." },
 ];
 
 export const phases = [

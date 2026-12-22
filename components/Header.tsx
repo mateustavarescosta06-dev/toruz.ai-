@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { nav, whatsapp } from "@/lib/content";
+import { pageFor } from "@/lib/routes";
 
 const links = [{ href: "#inicio", label: "Toruz AI" }, ...nav];
 
@@ -13,8 +14,8 @@ const links = [{ href: "#inicio", label: "Toruz AI" }, ...nav];
  * - "Menu" rola o texto no hover, e os dois pontos viram quatro, em losango, com o menu aberto.
  */
 export function Header({ current }: { current?: string }) {
-  // Fora da página inicial (current vem preenchido), os links de seção voltam para ela e a seção marcada é fixa.
-  const to = (hash: string) => (current ? `/${hash}` : hash);
+  // Fora da página inicial (current vem preenchido), os links levam às páginas ou às seções dela e o item marcado é fixo.
+  const to = (hash: string) => (current ? pageFor(hash) : hash);
   const ref = useRef<HTMLElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const line = useRef<HTMLSpanElement>(null);

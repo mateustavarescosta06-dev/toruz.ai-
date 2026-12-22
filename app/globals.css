@@ -250,11 +250,7 @@ p { text-wrap: pretty; }
 .band-brand b { font-weight: 650; }
 .band-copy h2 { margin-top: 14px; color: var(--branco); font-size: clamp(2rem, 3.4vw, 3.25rem); }
 .band-copy > p:not(.band-brand) { margin-top: 18px; color: rgb(255 255 255 / .86); }
-.modules summary { margin-top: 26px; list-style: none; }
-.modules summary::-webkit-details-marker { display: none; }
-.modules ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; margin-top: 24px; padding: 26px; border-radius: 8px; background: rgb(0 0 0 / .38); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); text-align: left; }
-.modules h3 { font-size: 1rem; font-weight: 600; }
-.modules li p { margin-top: 4px; font-size: .9375rem; color: rgb(255 255 255 / .78); }
+.band-copy .chip-btn { margin-top: 26px; }
 
 .duo { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 420px)); justify-content: center; gap: 10px; padding-bottom: clamp(120px, 18vw, 260px); }
 .dark-card { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 6px; background: rgb(28 28 30 / .72); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
@@ -522,7 +518,6 @@ p { text-wrap: pretty; }
   h1 { font-size: clamp(2.5rem, 11vw, 5rem); }
   .hero.over .areas { display: none; }
   .card { flex-basis: 76vw; }
-  .modules ul { grid-template-columns: minmax(0, 1fr); }
   .duo { grid-template-columns: minmax(0, 1fr); }
   .sector { aspect-ratio: 3 / 4; min-height: 0; }
   .team-row, .team-cards { grid-template-columns: minmax(0, 1fr); }
@@ -649,3 +644,62 @@ p { text-wrap: pretty; }
   .sx-systems li:nth-child(n + 4) { grid-column: span 3; }
 }
 @media (prefers-reduced-motion: reduce) { .sx-hero img, .sx-hero h1, .sx-copy p, .sx-systems { animation: none; } }
+
+/* Página da Plataforma, no desenho do "AI OS" da Wonderful. */
+.pf-hero { position: relative; isolation: isolate; display: grid; place-items: center; min-height: max(92svh, 600px); overflow: clip; background: var(--preto); color: var(--branco); }
+.pf-hero .silk { z-index: -1; -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }
+.pf-hero .silk .top { height: 100%; }
+.pf-copy { padding-block: 150px 90px; text-align: center; }
+.pf-copy > * { animation: focus 1.4s .15s both; }
+.pf-copy h1 { max-width: 17ch; margin: 16px auto 0; font-size: clamp(2.5rem, 5.6vw, 5.4rem); font-weight: 300; line-height: 1.02; letter-spacing: -0.055em; text-wrap: balance; animation-delay: .3s; }
+.pf-copy p:last-child { max-width: 44ch; margin: 24px auto 0; font-size: 1.0625rem; line-height: 1.5; color: rgb(255 255 255 / .84); animation-delay: .5s; }
+
+.pf-layers { padding-block: clamp(40px, 5vw, 80px) clamp(110px, 13vw, 190px); background: var(--preto); color: var(--branco); }
+.pf-layers h2 { font-size: clamp(2rem, 3.1vw, 3rem); line-height: 1.15; letter-spacing: -0.05em; }
+.pf-card { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 72px); align-items: center; margin-top: clamp(32px, 4vw, 56px); padding: clamp(44px, 5vw, 76px) clamp(20px, 4vw, 64px); overflow: hidden; border-radius: 8px; background: #16181d; }
+.pf-card > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; filter: saturate(2) brightness(.92) contrast(1.06); animation: silk 28s ease-in-out infinite alternate; }
+.pf-card::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--grain), linear-gradient(90deg, rgb(0 0 0 / .12), rgb(0 0 0 / .5)); background-blend-mode: overlay, normal; }
+/* A borda de fora é uma camada também: as regras envolvem tudo o que está dentro. */
+.pf-stack { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 40px 12px 12px; border-radius: 10px; background: rgb(12 13 17 / .74); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14), 0 40px 80px -36px rgb(0 0 0 / .8); transition: box-shadow .6s; }
+.pf-stack[data-all] { box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .75), 0 0 60px -10px rgb(190 210 255 / .4), 0 40px 80px -36px rgb(0 0 0 / .8); }
+.pf-stack button { position: relative; overflow: hidden; min-height: clamp(62px, 7vw, 100px); padding: 10px; border: 0; border-radius: 6px; background: rgb(255 255 255 / .035); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .13); font: inherit; font-size: clamp(.9375rem, 1.25vw, 1.125rem); letter-spacing: -0.02em; color: rgb(255 255 255 / .72); cursor: pointer; transition: color .4s, background-color .5s, box-shadow .5s; }
+.pf-stack button.wide { grid-column: 1 / -1; }
+.pf-stack button:hover { color: var(--branco); }
+.pf-stack button[aria-selected="true"] { background: rgb(255 255 255 / .15); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .7); color: var(--branco); }
+/* A luz atravessa a camada quando ela acende. */
+.pf-stack button::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 25%, rgb(255 226 200 / .3) 42%, rgb(196 214 255 / .36) 56%, transparent 74%); transform: translateX(-105%); }
+.pf-stack button[aria-selected="true"]::after { transform: translateX(105%); transition: transform 1.3s var(--ease); }
+.pf-stack button:focus-visible { outline: 2px solid var(--branco); outline-offset: 2px; }
+.pf-stack .pf-edge { position: absolute; top: 0; left: 50%; min-height: 42px; padding: 8px 22px; translate: -50% -50%; white-space: nowrap; background: #23262d; }
+.pf-stack .pf-edge[aria-selected="true"] { background: #50545f; }
+.pf-text { min-height: 170px; }
+.pf-text h3 { font-size: clamp(1.6rem, 2.3vw, 2.2rem); font-weight: 300; letter-spacing: -0.045em; animation: focus-in .7s both; }
+.pf-text p { max-width: 38ch; margin-top: 14px; line-height: 1.5; color: rgb(255 255 255 / .9); animation: focus-in .7s .08s both; }
+
+.pf-mods-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; }
+.pf-mods-head h2 { max-width: 16ch; }
+.pf-mods-head p { max-width: 36ch; padding-bottom: 6px; line-height: 1.5; color: #77777d; }
+.pf-mods { position: relative; isolation: isolate; margin-top: clamp(40px, 5vw, 72px); padding: clamp(10px, 2.4vw, 40px); overflow: hidden; border-radius: 8px; background: #e9edf2; --hue: #7d9fe6; }
+.pf-mods ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; padding: 0; list-style: none; overflow: hidden; border-radius: 8px; }
+.pf-mods li { min-height: 216px; padding: 24px 24px 28px; scroll-margin: 120px; background: rgb(255 255 255 / .5); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); transition: background-color .5s; }
+.pf-mods li:hover, .pf-mods li:target { background: rgb(255 255 255 / .84); }
+.pf-mods h3 { font-size: 1.25rem; font-weight: 300; letter-spacing: -0.035em; color: var(--tinta); }
+.pf-mods li p { max-width: 36ch; margin-top: 12px; font-size: .9375rem; line-height: 1.55; color: #55565d; }
+
+@media (max-width: 860px), (max-aspect-ratio: 1/1) {
+  .pf-card { grid-template-columns: minmax(0, 1fr); padding-bottom: 32px; }
+  .pf-card::before { background: var(--grain), linear-gradient(rgb(0 0 0 / .1), rgb(0 0 0 / .55)); background-blend-mode: overlay, normal; }
+  .pf-text { min-height: 150px; }
+  .pf-mods-head { display: block; }
+  .pf-mods-head p { margin-top: 14px; }
+  .pf-mods ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pf-mods li:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 0; }
+}
+@media (max-width: 620px) {
+  .pf-stack { gap: 6px; padding: 34px 8px 8px; }
+  .pf-stack button { min-height: 58px; padding: 6px; font-size: .8125rem; line-height: 1.2; }
+  .pf-stack .pf-edge { min-height: 36px; padding: 6px 16px; }
+  .pf-mods ul { grid-template-columns: minmax(0, 1fr); }
+  .pf-mods li { min-height: 0; padding: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .pf-copy > *, .pf-card > img, .pf-text h3, .pf-text p { animation: none; } .pf-stack button::after { display: none; } }

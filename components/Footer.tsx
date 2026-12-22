@@ -1,8 +1,9 @@
 import { Lockup } from "@/components/Lockup";
 import { modules, nav, sectors, whatsapp } from "@/lib/content";
+import { pageFor } from "@/lib/routes";
 import { hasPage } from "@/lib/sectorPages";
 
-/** Rodapé de todas as páginas. Os links de seção levam à página inicial; o do diagnóstico, ao formulário da própria página. */
+/** Rodapé de todas as páginas. Os links levam às páginas ou às seções da inicial; o do diagnóstico, ao formulário da própria página. */
 export function Footer() {
   return (
     <footer className="foot" data-dark>
@@ -17,7 +18,7 @@ export function Footer() {
         </div>
         <nav aria-label="Plataforma">
           <h4>Plataforma</h4>
-          {modules.map((m) => <a key={m.name} href="/#plataforma">{m.name}</a>)}
+          {modules.map((m) => <a key={m.name} href={`/plataforma#${m.id}`}>{m.name}</a>)}
         </nav>
         <nav aria-label="Setores">
           <h4>Setores</h4>
@@ -25,7 +26,7 @@ export function Footer() {
         </nav>
         <nav aria-label="Empresa">
           <h4>Empresa</h4>
-          {nav.map((item) => <a key={item.href} href={`/${item.href}`}>{item.label}</a>)}
+          {nav.map((item) => <a key={item.href} href={pageFor(item.href)}>{item.label}</a>)}
           <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener">WhatsApp</a>
         </nav>
       </div>

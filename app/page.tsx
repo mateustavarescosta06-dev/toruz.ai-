@@ -11,7 +11,7 @@ import { Reveal } from "@/components/Reveal";
 import { Rotator } from "@/components/Rotator";
 import { Sectors } from "@/components/Sectors";
 import { SmoothScroll } from "@/components/SmoothScroll";
-import { areas, cases, heroWords, modules } from "@/lib/content";
+import { areas, cases, heroWords } from "@/lib/content";
 
 /** A frase grande: palavras-chave ficam pretas, o resto cinza, e todas começam apagadas. */
 const thesis: [string, boolean][] = [
@@ -88,14 +88,7 @@ export default function Home() {
                 <p className="band-brand"><b>Toruz</b> AI</p>
                 <h2 id="plataforma-titulo">Uma camada de agentes para a empresa inteira.</h2>
                 <p>Cada agente tem um dono humano, um registro de tudo o que fez e um ponto de aprovação.</p>
-                <details className="modules">
-                  <summary className="chip-btn">Ver os módulos</summary>
-                  <ul>
-                    {modules.map((m) => (
-                      <li key={m.name}><h3>{m.name}</h3><p>{m.does}</p></li>
-                    ))}
-                  </ul>
-                </details>
+                <a className="chip-btn" href="/plataforma">Conhecer a plataforma</a>
               </div>
             </div>
 

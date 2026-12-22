@@ -9,6 +9,7 @@ import { SceneInView } from "@/components/SceneInView";
 import { SectorSteps } from "@/components/SectorSteps";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { cycles, sectors } from "@/lib/content";
+import { pageMeta } from "@/lib/pageMeta";
 import { sectorPages } from "@/lib/sectorPages";
 
 export const dynamicParams = false;
@@ -29,16 +30,7 @@ export async function generateMetadata({ params }: PageProps<"/setores/[id]">): 
   const found = find(id);
   if (!found) return {};
   const { page, sector } = found;
-  const title = `IA para ${sector.name.toLowerCase()} | Toruz AI`;
-  const url = `/setores/${id}`;
-  const images = [{ url: "/opengraph-image.jpg", width: 1200, height: 630 }];
-  return {
-    title,
-    description: page.description,
-    alternates: { canonical: url },
-    openGraph: { type: "website", locale: "pt_BR", siteName: "Toruz AI", title, description: page.description, url, images },
-    twitter: { card: "summary_large_image", title, description: page.description, images },
-  };
+  return pageMeta(`IA para ${sector.name.toLowerCase()} | Toruz AI`, page.description, `/setores/${id}`);
 }
 
 /** Ícones de linha dos três ganhos, na mesma espessura dos das regras de controle. */
