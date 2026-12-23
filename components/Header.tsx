@@ -13,7 +13,7 @@ const links = [{ href: "#inicio", label: "Toruz AI" }, ...nav];
  * - um traço só desliza até o link sob o mouse e volta ao da seção atual;
  * - "Menu" rola o texto no hover, e os dois pontos viram quatro, em losango, com o menu aberto.
  */
-export function Header({ current }: { current?: string }) {
+export function Header({ current, contact = "#diagnostico" }: { current?: string; contact?: string }) {
   // Fora da página inicial (current vem preenchido), os links levam às páginas ou às seções dela e o item marcado é fixo.
   const to = (hash: string) => (current ? pageFor(hash) : hash);
   const ref = useRef<HTMLElement>(null);
@@ -128,7 +128,7 @@ export function Header({ current }: { current?: string }) {
           ))}
           <span ref={line} className="bar-line" aria-hidden="true" />
         </div>
-        <a href="#diagnostico" className="bar-cta">Agendar diagnóstico</a>
+        <a href={contact} className="bar-cta">Agendar diagnóstico</a>
         <button type="button" className={`bar-menu${open ? " close" : ""}`} aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}>
           <span className="roll" aria-hidden="true">
             <span>{word}</span>
@@ -154,7 +154,7 @@ export function Header({ current }: { current?: string }) {
           </ul>
           <div className="menu-side" style={{ transitionDelay: open ? `${0.12 + links.length * 0.06}s` : "0s" }}>
             <p>IA aplicada para operações físicas. Agentes que fazem o trabalho do dia a dia, com a sua equipe no controle.</p>
-            <a className="pill small" href="#diagnostico" onClick={() => setOpen(false)}>Agendar diagnóstico</a>
+            <a className="pill small" href={contact} onClick={() => setOpen(false)}>Agendar diagnóstico</a>
             <a className="menu-wa" href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer">Falar no WhatsApp <span aria-hidden="true">↗</span></a>
           </div>
         </div>

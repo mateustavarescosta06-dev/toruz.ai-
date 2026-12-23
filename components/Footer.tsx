@@ -4,12 +4,12 @@ import { pageFor } from "@/lib/routes";
 import { hasPage } from "@/lib/sectorPages";
 
 /** Rodapé de todas as páginas. Os links levam às páginas ou às seções da inicial; o do diagnóstico, ao formulário da própria página. */
-export function Footer() {
+export function Footer({ contact = "#diagnostico" }: { contact?: string }) {
   return (
     <footer className="foot" data-dark>
       <div className="w-wrap foot-close" data-reveal>
         <h2>Transforme sua operação com a Toruz AI.</h2>
-        <a className="pill ghost" href="#diagnostico">Agendar diagnóstico</a>
+        <a className="pill ghost" href={contact}>Agendar diagnóstico</a>
       </div>
       <div className="w-wrap foot-grid">
         <div className="foot-brand">
