@@ -27,6 +27,7 @@ export function Footer({ contact = "#diagnostico" }: { contact?: string }) {
         </nav>
         <nav aria-label="Empresa" data-reveal>
           <h4>Empresa</h4>
+          <a href="/ia-na-operacao">IA na operação</a>
           {nav.map((item) => <a key={item.href} href={pageFor(item.href)}>{item.label}</a>)}
           <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener">WhatsApp</a>
         </nav>
