@@ -1,6 +1,7 @@
 import { AgentTags } from "@/components/AgentTags";
 import { AreasFlow } from "@/components/AreasFlow";
 import { Carousel } from "@/components/Carousel";
+import { CostCalculator } from "@/components/CostCalculator";
 import { Cursor } from "@/components/Cursor";
 import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
@@ -74,6 +75,12 @@ export default function Home() {
                 </li>
               ))}
             </Carousel>
+          </section>
+
+          <section id="calculadora" className="w-sec calc-sec" aria-labelledby="calc-titulo">
+            <div className="w-wrap">
+              <CostCalculator />
+            </div>
           </section>
 
           <section id="plataforma" className="platform" data-dark aria-labelledby="plataforma-titulo">
