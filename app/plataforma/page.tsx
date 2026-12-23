@@ -9,6 +9,7 @@ import { SceneInView } from "@/components/SceneInView";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { modules, type ServiceTask } from "@/lib/content";
 import { pageMeta } from "@/lib/pageMeta";
+import { Wordmark } from "@/components/Wordmark";
 
 export const metadata = pageMeta(
   "Plataforma | Toruz AI",
@@ -47,7 +48,7 @@ export default function PlatformPage() {
             <img src="/fotos/seda.webp" alt="" className="top" />
           </div>
           <div className="w-wrap pf-copy">
-            <p className="band-brand"><b>Toruz</b> AI</p>
+            <p className="band-brand"><Wordmark /></p>
             <h1 id="pf-titulo">Uma camada de agentes sobre os sistemas que você já tem.</h1>
             <p>Você não troca de ERP nem muda de canal. Os agentes trabalham por cima do que já existe, área por área.</p>
           </div>

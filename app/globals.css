@@ -26,7 +26,8 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
-html { scroll-behavior: smooth; background: var(--preto); scrollbar-color: var(--carbono) var(--preto); -webkit-text-size-adjust: 100%; }
+/* Sem scroll-behavior: smooth. Quem suaviza a rolagem é o Lenis; as duas juntas param a página no lugar errado. */
+html { background: var(--preto); scrollbar-color: var(--carbono) var(--preto); -webkit-text-size-adjust: 100%; }
 body { font-family: var(--font-sans), system-ui, sans-serif; font-size: 17px; line-height: 1.5; color: var(--branco); -webkit-font-smoothing: antialiased; overflow-x: clip; }
 button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -96,7 +97,8 @@ p { text-wrap: pretty; }
 .arrow { justify-content: center; }
 @media (prefers-reduced-motion: reduce) { .pill:hover::before, .chip-btn:hover::before { animation: none; } }
 .lockup { display: inline-flex; align-items: center; gap: 10px; font-size: 1.3125rem; line-height: 1; white-space: nowrap; }
-.lockup b { font-weight: 650; }
+/* Nome com as letras próprias: 0,714em é a altura das maiúsculas, e a base do desenho é a linha de base do texto. */
+.wordmark { display: inline-block; height: .714em; width: auto; overflow: visible; }
 .lockup img { width: 32px; height: 32px; }
 
 /* Barra superior, como a da Mont-Fort (lida no código deles) */
@@ -112,7 +114,8 @@ p { text-wrap: pretty; }
 .bar-list { position: relative; display: flex; align-items: stretch; }
 .bar-item, .bar-cta, .bar-menu { position: relative; display: flex; align-items: center; border: 0; background: none; font-size: 13px; font-weight: 400; line-height: 1.2; letter-spacing: -0.005em; white-space: nowrap; color: inherit; }
 .bar-item { padding: 0 12px; opacity: .4; transition: opacity .4s linear; }
-.bar-item:first-child { padding-left: 24px; }
+.bar-item:first-child { padding-left: 24px; opacity: 1; }
+.bar-item .wordmark { height: .8em; }
 .bar-item.now, .bar-item:hover { opacity: 1; }
 .bar[data-open] .bar-item { opacity: 0; pointer-events: none; transition-duration: .4s; }
 /* Um traço só, que desliza até o link sob o mouse (0,6 s, power2.out) e volta ao da seção atual. */
@@ -246,8 +249,7 @@ p { text-wrap: pretty; }
 .tagline i { display: inline-block; width: 14px; height: 14px; background: var(--tinta); box-shadow: inset 0 0 0 4px var(--tinta), inset 0 0 0 6px var(--branco); }
 @keyframes drift { to { transform: translate(10px, -16px); } }
 .band-copy { position: relative; z-index: 1; max-width: 40rem; text-align: center; }
-.band-brand { font-size: clamp(1.4rem, 2vw, 1.75rem); letter-spacing: -0.03em; font-weight: 300; }
-.band-brand b { font-weight: 650; }
+.band-brand { font-size: clamp(1.4rem, 2vw, 1.75rem); }
 .band-copy h2 { margin-top: 14px; color: var(--branco); font-size: clamp(2rem, 3.4vw, 3.25rem); }
 .band-copy > p:not(.band-brand) { margin-top: 18px; color: rgb(255 255 255 / .86); }
 .band-copy .chip-btn { margin-top: 26px; }
@@ -450,19 +452,28 @@ p { text-wrap: pretty; }
 .team-row p { padding-top: 10px; color: rgb(255 255 255 / .9); }
 .team-cards { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 10px; margin-top: clamp(48px, 7vw, 96px); }
 .light-card, .glass-card { border-radius: 8px; padding: clamp(24px, 2.6vw, 38px); }
-.light-card { background: #f4f4f4; color: var(--tinta); outline: none; }
+/* Caixa de contato: papel claro com cores quase imperceptíveis, que andam bem devagar por trás do formulário. */
+.light-card { position: relative; isolation: isolate; overflow: hidden; background: #f5f5f6; color: var(--tinta); outline: none; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .7), 0 40px 80px -40px rgb(0 0 0 / .6); }
+.light-card::before, .light-card::after, .glass-card::before { content: ""; position: absolute; z-index: -1; pointer-events: none; }
+.light-card::before, .glass-card::before { inset: -35%; background: radial-gradient(38% 42% at 74% 26%, rgb(255 203 184 / .5), transparent), radial-gradient(40% 44% at 80% 72%, rgb(186 206 252 / .55), transparent), radial-gradient(36% 40% at 30% 78%, rgb(214 200 250 / .42), transparent), radial-gradient(34% 38% at 24% 22%, rgb(196 232 226 / .4), transparent); animation: tint 26s ease-in-out infinite alternate; }
+.light-card::before { opacity: .46; }
+.light-card::after { inset: 0; background: var(--grain); opacity: .22; mix-blend-mode: soft-light; }
+@keyframes tint { from { transform: translate(-7%, -5%) rotate(-8deg); } to { transform: translate(8%, 6%) rotate(14deg) scale(1.08); } }
 .light-card h3, .glass-card h3 { font-size: clamp(1.75rem, 2.4vw, 2.25rem); font-weight: 300; letter-spacing: -0.045em; }
-.glass-card { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; min-height: 240px; background: rgb(70 70 74 / .5); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); transition: background-color .3s; }
+.glass-card { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; position: relative; isolation: isolate; overflow: hidden; min-height: 240px; background: rgb(70 70 74 / .5); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .07); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); transition: background-color .3s, opacity 1.1s .12s, filter 1.1s .12s, transform 1.1s .12s var(--ease); }
+.glass-card::before { opacity: .14; transition: opacity .8s; }
 .glass-card:hover { background: rgb(90 90 94 / .55); }
+.glass-card:hover::before { opacity: .26; }
 .arrow { width: 40px; height: 40px; flex: none; border-radius: 4px; }
 
 /* Formulário (dentro do card claro) */
 .contact { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; margin-top: 24px; }
 .contact label { display: grid; gap: 8px; font-size: .9375rem; color: #5c5c5c; }
 .contact .full, .contact .note { grid-column: 1 / -1; }
-.contact input, .contact textarea { width: 100%; min-height: 50px; padding: 11px 15px; border: 1px solid #d6d6d6; border-radius: 8px; background: var(--branco); color: var(--tinta); font-size: 1rem; resize: vertical; transition: border-color .2s; }
-.contact input:hover, .contact textarea:hover { border-color: #a8a8a8; }
-.contact :is(input, textarea):focus-visible { outline-offset: 0; border-radius: 8px; }
+.contact input, .contact textarea { width: 100%; min-height: 50px; padding: 11px 15px; border: 1px solid rgb(23 23 25 / .1); border-radius: 4px; background: rgb(255 255 255 / .62); color: var(--tinta); font-size: 1rem; resize: none; field-sizing: content; transition: border-color .3s, background-color .3s, box-shadow .3s; }
+.contact textarea { min-height: 98px; max-height: 240px; }
+.contact input:hover, .contact textarea:hover { border-color: rgb(23 23 25 / .24); background: rgb(255 255 255 / .8); }
+.contact :is(input, textarea):focus-visible { outline: none; border-color: var(--tinta); background: var(--branco); box-shadow: 0 0 0 4px rgb(140 150 220 / .16); }
 .contact .button { justify-self: start; }
 .contact .note { font-size: .875rem; color: #6b6b6b; }
 
@@ -474,10 +485,13 @@ p { text-wrap: pretty; }
 .foot-brand .fine { margin-top: 26px; font-size: .75rem; color: #777; }
 .foot nav { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; font-size: .875rem; }
 .foot h4 { margin-bottom: 4px; font-size: .75rem; font-weight: 400; color: #8a8a8a; }
+.foot-grid > :nth-child(2) { transition-delay: .08s; }
+.foot-grid > :nth-child(3) { transition-delay: .16s; }
+.foot-grid > :nth-child(4) { transition-delay: .24s; }
 .foot nav a { color: #e6e6e6; transition: color .2s; }
 .foot nav a:hover { color: var(--branco); }
 .foot-tag { margin-top: 64px; font-size: .875rem; color: #777; }
-.foot-word { margin: 20px 0 -0.14em; text-align: center; font-size: clamp(7rem, 27vw, 30rem); font-weight: 300; line-height: .85; letter-spacing: -0.07em; color: transparent; background: linear-gradient(rgb(255 255 255 / .2), transparent 85%); -webkit-background-clip: text; background-clip: text; user-select: none; }
+.foot-word { display: block; width: min(92%, 74rem); height: auto; margin: 56px auto -3%; overflow: visible; }
 
 /* Telas menores */
 @media (max-width: 1100px) {
@@ -584,7 +598,10 @@ p { text-wrap: pretty; }
 .rules-grid p { max-width: 40ch; margin-top: 12px; font-size: .9375rem; line-height: 1.55; color: #77777d; }
 
 /* Fechamento, como a última frase da Wonderful antes do rodapé. */
-.foot-close { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; padding-bottom: clamp(70px, 9vw, 120px); margin-bottom: clamp(50px, 6vw, 80px); border-bottom: 1px solid rgb(255 255 255 / .1); }
+.foot-close { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; padding-bottom: clamp(70px, 9vw, 120px); margin-bottom: clamp(50px, 6vw, 80px); position: relative; }
+/* O fio que separa o rodapé se desenha da esquerda para a direita. */
+.foot-close::after { content: ""; position: absolute; left: var(--w-pad); right: var(--w-pad); bottom: 0; height: 1px; background: rgb(255 255 255 / .12); transform-origin: 0 50%; transition: transform 1.6s .3s var(--ease); }
+.js .foot-close:not([data-in])::after { transform: scaleX(0); }
 .foot-close h2 { max-width: 16ch; font-size: clamp(2.2rem, 4.4vw, 4.25rem); line-height: 1.05; letter-spacing: -0.05em; color: var(--branco); }
 
 @media (max-width: 860px), (max-aspect-ratio: 1/1) {
@@ -790,3 +807,4 @@ p { text-wrap: pretty; }
   .bill-money[data-long] { font-size: clamp(2.6rem, 13vw, 6rem); }
 }
 @media (prefers-reduced-motion: reduce) { .reel-digit > span, .bill-sheet li::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .light-card::before, .glass-card::before { animation: none; } .glass-card, .foot-close::after { transition: none; } }

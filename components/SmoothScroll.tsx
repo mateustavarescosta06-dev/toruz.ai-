@@ -14,7 +14,8 @@ export function SmoothScroll() {
     const lenis = new Lenis({ lerp: 0.1, smoothWheel: true, anchors: true, autoRaf: true });
     // Quem chega de outra página com uma seção no endereço (/#equipe) vai direto para ela.
     const target = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
-    if (target) lenis.scrollTo(target, { immediate: true, force: true });
+    // A posição é medida na página, e não pelo Lenis, que acabou de ligar e ainda não sabe onde a rolagem está.
+    if (target) lenis.scrollTo(target.getBoundingClientRect().top + window.scrollY, { immediate: true, force: true });
     return () => lenis.destroy();
   }, []);
   return null;

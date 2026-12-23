@@ -11,11 +11,11 @@ export function Contact() {
         <p>Desenhamos com cada área, construímos em ciclos de duas semanas e seguimos operando com você.</p>
       </div>
       <div className="w-wrap team-cards">
-        <div id="diagnostico" className="light-card" tabIndex={-1}>
+        <div id="diagnostico" className="light-card" tabIndex={-1} data-reveal>
           <h3>Agendar diagnóstico</h3>
           <ContactForm />
         </div>
-        <a className="glass-card" href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener">
+        <a className="glass-card" data-reveal href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener">
           <h3>Falar no WhatsApp</h3>
           <span className="arrow" aria-hidden="true">→</span>
         </a>

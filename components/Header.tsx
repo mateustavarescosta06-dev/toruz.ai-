@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { nav, whatsapp } from "@/lib/content";
 import { pageFor } from "@/lib/routes";
+import { Wordmark } from "@/components/Wordmark";
 
 const links = [{ href: "#inicio", label: "Toruz AI" }, ...nav];
 
@@ -123,7 +124,7 @@ export function Header({ current, contact = "#diagnostico" }: { current?: string
         <div ref={list} className="bar-list" onMouseLeave={() => slide(list.current?.querySelector(`a[data-to="${active}"]`) ?? null)}>
           {links.map((l, k) => (
             <a key={l.href} href={to(l.href)} data-to={l.href} className={`bar-item${k ? " side" : ""}${active === l.href ? " now" : ""}`} onMouseEnter={(e) => slide(e.currentTarget)}>
-              <span>{l.label}</span>
+              <span>{k ? l.label : <Wordmark small />}</span>
             </a>
           ))}
           <span ref={line} className="bar-line" aria-hidden="true" />

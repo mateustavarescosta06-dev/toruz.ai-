@@ -13,6 +13,7 @@ import { Rotator } from "@/components/Rotator";
 import { Sectors } from "@/components/Sectors";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { areas, cases, heroWords } from "@/lib/content";
+import { Wordmark } from "@/components/Wordmark";
 
 /** A frase grande: palavras-chave ficam pretas, o resto cinza, e todas começam apagadas. */
 const thesis: [string, boolean][] = [
@@ -92,7 +93,7 @@ export default function Home() {
             <AgentTags />
             <div className="band">
               <div className="band-copy" data-reveal>
-                <p className="band-brand"><b>Toruz</b> AI</p>
+                <p className="band-brand"><Wordmark /></p>
                 <h2 id="plataforma-titulo">Uma camada de agentes para a empresa inteira.</h2>
                 <p>Cada agente tem um dono humano, um registro de tudo o que fez e um ponto de aprovação.</p>
                 <a className="chip-btn" href="/plataforma">Conhecer a plataforma</a>
